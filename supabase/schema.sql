@@ -120,6 +120,14 @@ ALTER TABLE public.vault_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.trusted_contacts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.emergency_requests ENABLE ROW LEVEL SECURITY;
 
+-- Explicit table grants required by hardened Supabase defaults (RLS enforces per-user row access)
+GRANT USAGE ON SCHEMA public TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.vault_key_bundles TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.vault_items TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.trusted_contacts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.emergency_requests TO authenticated;
+REVOKE ALL ON public.vault_key_bundles, public.vault_items, public.trusted_contacts, public.emergency_requests FROM anon;
+
 -- vault_key_bundles: ONLY owner has direct table access (trusted contacts use scoped RPC)
 DROP POLICY IF EXISTS "Owner full access to vault_key_bundles" ON public.vault_key_bundles;
 CREATE POLICY "Owner full access to vault_key_bundles"
