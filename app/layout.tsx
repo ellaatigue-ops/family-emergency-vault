@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import "@fontsource/noto-sans-arabic/400.css";
+import "@fontsource/noto-sans-arabic/500.css";
 import "@fontsource/noto-sans-arabic/600.css";
 import "@fontsource/noto-sans-arabic/700.css";
+import "@fontsource/noto-sans-arabic/800.css";
 import "./globals.css";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { VaultSessionProvider } from "@/components/VaultSessionProvider";

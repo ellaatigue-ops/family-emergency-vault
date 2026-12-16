@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LOCALES, Locale } from "@/lib/i18n";
@@ -15,8 +15,27 @@ export default function Navbar() {
   const extra = EXTRA_I18N[locale];
   const { userEmail, isUnlocked, lockVault, signOutAndLock } = useVaultSession();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const langMenuRef = useRef<HTMLDivElement | null>(null);
 
   const isSignedIn = Boolean(userEmail);
+
+  useEffect(() => {
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (langMenuRef.current && !langMenuRef.current.contains(e.target as Node)) {
+        setLangMenuOpen(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLangMenuOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
 
   const navLinkClass = (href: string) =>
     `text-sm font-medium transition-colors px-3 py-1.5 rounded-lg ${
@@ -68,7 +87,7 @@ export default function Navbar() {
           </div>
         </Link>
 
-        {/* Desktop Nav — hides standalone unlinked /emergency-kit once signed in */}
+        {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-1.5">
           {!isSignedIn && (
             <Link href="/emergency-kit" className={navLinkClass("/emergency-kit")}>
@@ -88,21 +107,85 @@ export default function Navbar() {
 
         {/* Right Actions */}
         <div className="flex items-center gap-2">
-          <label className="sr-only" htmlFor="global-lang-select">
-            Language
-          </label>
-          <select
-            id="global-lang-select"
-            value={locale}
-            onChange={(e) => setLocale(e.target.value as Locale)}
-            className="text-xs font-semibold text-slate-200 bg-[#151D2B] border border-white/15 rounded-lg px-2.5 py-2 cursor-pointer hover:border-white/25 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
-          >
-            {(Object.keys(LOCALES) as Locale[]).map((code) => (
-              <option key={code} value={code} className="bg-[#111824] text-slate-100">
-                {LOCALES[code].short} · {LOCALES[code].label}
-              </option>
-            ))}
-          </select>
+          {/* Custom React Language Dropdown (guarantees bundled Noto Sans Arabic renders on every OS) */}
+          <div ref={langMenuRef} className="relative">
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={langMenuOpen}
+              onClick={() => setLangMenuOpen((v) => !v)}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-200 bg-[#151D2B] border border-white/15 rounded-lg px-2.5 py-2 cursor-pointer hover:border-white/25 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
+            >
+              <span>{LOCALES[locale].short}</span>
+              <span
+                style={{
+                  fontFamily:
+                    locale === "ar"
+                      ? '"Noto Sans Arabic", sans-serif'
+                      : undefined,
+                }}
+                className="hidden xs:inline sm:inline text-slate-300"
+              >
+                · {LOCALES[locale].label}
+              </span>
+              <svg
+                className={`w-3.5 h-3.5 text-slate-400 transition-transform ${
+                  langMenuOpen ? "rotate-180" : ""
+                }`}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            {langMenuOpen && (
+              <div
+                role="menu"
+                className="absolute end-0 mt-2 w-44 rounded-xl bg-[#111824] border border-white/15 shadow-2xl py-1.5 z-50"
+              >
+                {(Object.keys(LOCALES) as Locale[]).map((code) => {
+                  const active = code === locale;
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setLocale(code);
+                        setLangMenuOpen(false);
+                      }}
+                      className={`w-full px-3.5 py-2 text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                        active
+                          ? "bg-emerald-500/15 text-emerald-300 font-semibold"
+                          : "text-slate-200 hover:bg-white/8"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <span className="font-mono text-[11px] text-slate-400">
+                          {LOCALES[code].short}
+                        </span>
+                        <span
+                          style={{
+                            fontFamily:
+                              code === "ar"
+                                ? '"Noto Sans Arabic", sans-serif'
+                                : undefined,
+                          }}
+                        >
+                          {LOCALES[code].label}
+                        </span>
+                      </span>
+                      {active && <span className="text-emerald-400">✓</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           {isSignedIn ? (
             <div className="hidden sm:flex items-center gap-2">

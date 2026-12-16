@@ -292,21 +292,23 @@ export default function LoginPage() {
                   </button>
                 )}
               </div>
-              <div className="relative">
+              <div
+                dir="ltr"
+                className="flex items-center bg-[#0B0F17] border border-white/15 rounded-xl focus-within:ring-2 focus-within:ring-emerald-500/60"
+              >
                 <input
                   type={showPassword ? "text" : "password"}
                   required
                   minLength={8}
-                  dir="ltr"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full px-4 py-2.5 pe-16 bg-[#0B0F17] border border-white/15 rounded-xl text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
+                  className="flex-1 min-w-0 bg-transparent px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute inset-y-0 end-2 px-2 text-xs font-medium text-slate-400 hover:text-white cursor-pointer"
+                  className="shrink-0 px-3 py-2 text-xs font-medium text-slate-400 hover:text-white cursor-pointer"
                 >
                   {showPassword ? extra.auth.hidePassword : extra.auth.showPassword}
                 </button>

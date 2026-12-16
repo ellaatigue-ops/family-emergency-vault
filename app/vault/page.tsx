@@ -21,6 +21,7 @@ import {
 import { useLanguage } from "@/components/LanguageProvider";
 import { EXTRA_I18N } from "@/lib/i18n-extra";
 import {
+  AutoLockMinutes,
   DecryptedVaultItem,
   KeyBundleRow,
   useVaultSession,
@@ -57,6 +58,8 @@ export default function VaultPage() {
     setItems,
     autoLockNotice,
     setAutoLockNotice,
+    autoLockMinutes,
+    setAutoLockMinutes,
     freshEmergencyKey,
     setFreshEmergencyKey,
     freshKeyBannerType,
@@ -593,21 +596,23 @@ export default function VaultPage() {
               <label className="block text-xs font-medium text-slate-300 mb-1.5">
                 {t.vault.masterPasswordLabel}
               </label>
-              <div className="relative">
+              <div
+                dir="ltr"
+                className="flex items-center bg-[#0B0F17] border border-white/15 rounded-xl focus-within:ring-2 focus-within:ring-emerald-500/60"
+              >
                 <input
                   type={showMasterPw ? "text" : "password"}
                   required
                   minLength={10}
-                  dir="ltr"
                   value={masterPassword}
                   onChange={(e) => setMasterPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full px-4 py-2.5 pe-16 bg-[#0B0F17] border border-white/15 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
+                  className="flex-1 min-w-0 bg-transparent px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowMasterPw((v) => !v)}
-                  className="absolute inset-y-0 end-2 px-2 text-xs font-medium text-slate-400 hover:text-white cursor-pointer"
+                  className="shrink-0 px-3 py-2 text-xs font-medium text-slate-400 hover:text-white cursor-pointer"
                 >
                   {showMasterPw ? extra.auth.hidePassword : extra.auth.showPassword}
                 </button>
@@ -746,20 +751,22 @@ export default function VaultPage() {
                 <label className="block text-xs font-medium text-slate-300 mb-1.5">
                   {t.vault.masterPasswordLabel}
                 </label>
-                <div className="relative">
+                <div
+                  dir="ltr"
+                  className="flex items-center bg-[#0B0F17] border border-white/15 rounded-xl focus-within:ring-2 focus-within:ring-emerald-500/60"
+                >
                   <input
                     type={showMasterPw ? "text" : "password"}
                     required
-                    dir="ltr"
                     value={masterPassword}
                     onChange={(e) => setMasterPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className="w-full px-4 py-2.5 pe-16 bg-[#0B0F17] border border-white/15 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
+                    className="flex-1 min-w-0 bg-transparent px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowMasterPw((v) => !v)}
-                    className="absolute inset-y-0 end-2 px-2 text-xs font-medium text-slate-400 hover:text-white cursor-pointer"
+                    className="shrink-0 px-3 py-2 text-xs font-medium text-slate-400 hover:text-white cursor-pointer"
                   >
                     {showMasterPw ? extra.auth.hidePassword : extra.auth.showPassword}
                   </button>
@@ -875,6 +882,22 @@ export default function VaultPage() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-slate-300 bg-[#0B0F17] border border-white/10 rounded-lg">
+              <span className="text-slate-400">⏱</span>
+              <select
+                aria-label="Auto-lock timeout"
+                value={autoLockMinutes}
+                onChange={(e) =>
+                  setAutoLockMinutes(Number(e.target.value) as AutoLockMinutes)
+                }
+                className="bg-transparent font-mono text-xs text-slate-100 focus:outline-none cursor-pointer"
+              >
+                <option value={5} className="bg-[#111824]">5 min</option>
+                <option value={10} className="bg-[#111824]">10 min</option>
+                <option value={15} className="bg-[#111824]">15 min</option>
+                <option value={30} className="bg-[#111824]">30 min</option>
+              </select>
+            </label>
             <button
               type="button"
               onClick={handleRotateEmergencyKey}

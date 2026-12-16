@@ -27,6 +27,10 @@ export interface KeyBundleRow {
   emergency_key_fingerprint: string;
 }
 
+export type AutoLockMinutes = 5 | 10 | 15 | 30;
+const VALID_AUTOLOCK_OPTIONS: AutoLockMinutes[] = [5, 10, 15, 30];
+const AUTOLOCK_STORAGE_KEY = "vault_autolock_minutes";
+
 interface VaultSessionContextValue {
   authChecked: boolean;
   userId: string | null;
@@ -39,6 +43,8 @@ interface VaultSessionContextValue {
   setItems: React.Dispatch<React.SetStateAction<DecryptedVaultItem[]>>;
   autoLockNotice: boolean;
   setAutoLockNotice: React.Dispatch<React.SetStateAction<boolean>>;
+  autoLockMinutes: AutoLockMinutes;
+  setAutoLockMinutes: (mins: AutoLockMinutes) => void;
   freshEmergencyKey: string | null;
   setFreshEmergencyKey: React.Dispatch<React.SetStateAction<string | null>>;
   freshKeyBannerType: "setup" | "rotated";
@@ -66,10 +72,31 @@ export function VaultSessionProvider({ children }: { children: React.ReactNode }
   const [keyBundle, setKeyBundle] = useState<KeyBundleRow | null>(null);
   const [items, setItems] = useState<DecryptedVaultItem[]>([]);
   const [autoLockNotice, setAutoLockNotice] = useState(false);
+  const [autoLockMinutes, setAutoLockMinutesState] = useState<AutoLockMinutes>(10);
   const [freshEmergencyKey, setFreshEmergencyKey] = useState<string | null>(null);
   const [freshKeyBannerType, setFreshKeyBannerType] = useState<"setup" | "rotated">(
     "setup"
   );
+
+  useEffect(() => {
+    try {
+      const saved = Number(window.localStorage.getItem(AUTOLOCK_STORAGE_KEY));
+      if (VALID_AUTOLOCK_OPTIONS.includes(saved as AutoLockMinutes)) {
+        setAutoLockMinutesState(saved as AutoLockMinutes);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const setAutoLockMinutes = useCallback((mins: AutoLockMinutes) => {
+    setAutoLockMinutesState(mins);
+    try {
+      window.localStorage.setItem(AUTOLOCK_STORAGE_KEY, String(mins));
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   const lockVault = useCallback((isAuto = false) => {
     dekRef.current = null;
@@ -83,8 +110,8 @@ export function VaultSessionProvider({ children }: { children: React.ReactNode }
     lockVault(true);
   }, [lockVault]);
 
-  // 5-minute inactivity auto-lock active across all client-side routes
-  useAutoLock(isUnlocked, handleAutoLock);
+  // Configurable inactivity auto-lock active across all client-side routes (default 10 min)
+  useAutoLock(isUnlocked, handleAutoLock, autoLockMinutes * 60 * 1000);
 
   const fetchBundleForUser = useCallback(async (uid: string) => {
     try {
@@ -209,6 +236,8 @@ export function VaultSessionProvider({ children }: { children: React.ReactNode }
         setItems,
         autoLockNotice,
         setAutoLockNotice,
+        autoLockMinutes,
+        setAutoLockMinutes,
         freshEmergencyKey,
         setFreshEmergencyKey,
         freshKeyBannerType,
