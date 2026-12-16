@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { getErrorMessage } from "@/lib/errors";
 import {
   BackupCodeEntry,
   computeKeyFingerprint,
@@ -128,9 +129,7 @@ export default function VaultPage() {
       if (error) throw error;
       setKeyBundle((bundleRow as KeyBundleRow | null) || null);
     } catch (err: unknown) {
-      setErrorMsg(
-        err instanceof Error ? err.message : "Failed to inspect vault state."
-      );
+      setErrorMsg(getErrorMessage(err, "Failed to inspect vault state."));
     } finally {
       setCheckingAuth(false);
     }
@@ -229,7 +228,14 @@ export default function VaultPage() {
         )
         .single();
 
-      if (error || !data) throw error;
+      if (error) {
+        if (error.code === "23505") {
+          await loadAccountBundle();
+          return;
+        }
+        throw error;
+      }
+      if (!data) throw new Error("Empty response while creating vault key bundle.");
 
       dekRef.current = dek;
       setKeyBundle(data as KeyBundleRow);
@@ -240,9 +246,7 @@ export default function VaultPage() {
       setItems([]);
       setIsUnlocked(true);
     } catch (err: unknown) {
-      setErrorMsg(
-        err instanceof Error ? err.message : "Failed to initialize vault."
-      );
+      setErrorMsg(getErrorMessage(err, "Failed to initialize vault."));
     } finally {
       setBusy(false);
     }
@@ -270,9 +274,7 @@ export default function VaultPage() {
       setMasterPassword("");
       setIsUnlocked(true);
     } catch (err: unknown) {
-      setErrorMsg(
-        err instanceof Error ? err.message : "Invalid Master Password."
-      );
+      setErrorMsg(getErrorMessage(err, "Invalid Master Password."));
     } finally {
       setBusy(false);
     }
@@ -332,9 +334,7 @@ export default function VaultPage() {
       setSuccessBanner(extra.recovery.recoverSuccess);
       setIsUnlocked(true);
     } catch (err: unknown) {
-      setErrorMsg(
-        err instanceof Error ? err.message : t.emergency.invalidKeyError
-      );
+      setErrorMsg(getErrorMessage(err, t.emergency.invalidKeyError));
     } finally {
       setBusy(false);
     }

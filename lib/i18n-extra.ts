@@ -18,6 +18,14 @@ export interface ExtraDictionary {
     passwordMismatch: string;
     showPassword: string;
     hidePassword: string;
+    verifyEmailTitle: string;
+    verifyEmailDesc: string;
+    verifyEmailHint: string;
+    resendEmailBtn: string;
+    resendingEmail: string;
+    resendSuccess: string;
+    alreadyConfirmedBtn: string;
+    alreadyRegisteredMsg: string;
   };
   recovery: {
     unlockTab: string;
@@ -70,6 +78,16 @@ export const EXTRA_I18N: Record<Locale, ExtraDictionary> = {
       passwordMismatch: "Passwords do not match or are shorter than 8 characters.",
       showPassword: "Show",
       hidePassword: "Hide",
+      verifyEmailTitle: "Confirm Your Email Address",
+      verifyEmailDesc:
+        "We sent a confirmation link to the email below. Open it to activate your account before signing in.",
+      verifyEmailHint: "Didn't receive it? Check your spam/junk folder or resend below.",
+      resendEmailBtn: "Resend Confirmation Email",
+      resendingEmail: "Resending...",
+      resendSuccess: "Confirmation email resent! Please check your inbox.",
+      alreadyConfirmedBtn: "I Confirmed My Email — Sign In",
+      alreadyRegisteredMsg:
+        "An account with this email already exists. Please sign in or reset your password.",
     },
     recovery: {
       unlockTab: "Master Password",
@@ -124,6 +142,16 @@ export const EXTRA_I18N: Record<Locale, ExtraDictionary> = {
       passwordMismatch: "Les mots de passe ne correspondent pas ou font moins de 8 caractères.",
       showPassword: "Afficher",
       hidePassword: "Masquer",
+      verifyEmailTitle: "Confirmez votre adresse e-mail",
+      verifyEmailDesc:
+        "Nous avons envoyé un lien de confirmation à l'adresse ci-dessous. Cliquez dessus pour activer votre compte avant de vous connecter.",
+      verifyEmailHint: "Vous ne l'avez pas reçu ? Vérifiez vos spams ou renvoyez-le.",
+      resendEmailBtn: "Renvoyer l'e-mail de confirmation",
+      resendingEmail: "Envoi en cours...",
+      resendSuccess: "E-mail de confirmation renvoyé ! Vérifiez votre boîte de réception.",
+      alreadyConfirmedBtn: "J'ai confirmé mon e-mail — Connexion",
+      alreadyRegisteredMsg:
+        "Un compte existe déjà avec cet e-mail. Connectez-vous ou réinitialisez votre mot de passe.",
     },
     recovery: {
       unlockTab: "Mot de passe maître",
@@ -178,6 +206,16 @@ export const EXTRA_I18N: Record<Locale, ExtraDictionary> = {
       passwordMismatch: "كلمتا المرور غير متطابقتين أو أقل من 8 أحرف.",
       showPassword: "إظهار",
       hidePassword: "إخفاء",
+      verifyEmailTitle: "أكّد بريدك الإلكتروني أولاً",
+      verifyEmailDesc:
+        "أرسلنا رابط تفعيل إلى بريدك الإلكتروني أدناه. افتح الرسالة واضغط على رابط التأكيد لتفعيل حسابك قبل تسجيل الدخول.",
+      verifyEmailHint: "لم تصلك الرسالة؟ تحقق من مجلد الرسائل غير المرغوب فيها (Spam) أو أعد الإرسال.",
+      resendEmailBtn: "إعادة إرسال رسالة التأكيد",
+      resendingEmail: "جاري إعادة الإرسال...",
+      resendSuccess: "تمت إعادة إرسال رسالة التأكيد بنجاح! تحقق من بريدك.",
+      alreadyConfirmedBtn: "أكدتُ بريدي — تسجيل الدخول الآن",
+      alreadyRegisteredMsg:
+        "يوجد حساب مسجّل بهذا البريد مسبقاً. يرجى تسجيل الدخول أو استعادة كلمة المرور.",
     },
     recovery: {
       unlockTab: "كلمة السر الرئيسية",
@@ -232,6 +270,16 @@ export const EXTRA_I18N: Record<Locale, ExtraDictionary> = {
       passwordMismatch: "Las contraseñas no coinciden o tienen menos de 8 caracteres.",
       showPassword: "Ver",
       hidePassword: "Ocultar",
+      verifyEmailTitle: "Confirma tu correo electrónico",
+      verifyEmailDesc:
+        "Enviamos un enlace de confirmación al correo abajo. Ábrelo para activar tu cuenta antes de iniciar sesión.",
+      verifyEmailHint: "¿No lo recibiste? Revisa spam o reenvíalo abajo.",
+      resendEmailBtn: "Reenviar correo de confirmación",
+      resendingEmail: "Reenviando...",
+      resendSuccess: "¡Correo de confirmación reenviado! Revisa tu bandeja.",
+      alreadyConfirmedBtn: "Ya confirmé mi correo — Iniciar sesión",
+      alreadyRegisteredMsg:
+        "Ya existe una cuenta con este correo. Inicia sesión o restablece tu contraseña.",
     },
     recovery: {
       unlockTab: "Contraseña maestra",

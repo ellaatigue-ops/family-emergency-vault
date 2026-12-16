@@ -93,12 +93,13 @@ async function deriveKEK(
     keyMaterial,
     { name: "AES-GCM", length: KEY_LENGTH },
     false,
-    ["wrapKey", "unwrapKey"]
+    ["encrypt", "decrypt"]
   );
 }
 
 /**
  * Wraps the Vault DEK with either the owner's Master Password or the offline Emergency Key.
+ * Uses exportKey("raw") + AES-GCM encrypt (wire-identical to wrapKey("raw")) for maximum iOS Safari compatibility.
  */
 export async function wrapDEKWithSecret(
   dek: CryptoKey,
@@ -113,11 +114,11 @@ export async function wrapDEKWithSecret(
   const iv = globalThis.crypto.getRandomValues(new Uint8Array(IV_LENGTH));
   const kek = await deriveKEK(secret, salt, iterations);
 
-  const wrappedBuffer = await globalThis.crypto.subtle.wrapKey(
-    "raw",
-    dek,
+  const rawDek = await globalThis.crypto.subtle.exportKey("raw", dek);
+  const wrappedBuffer = await globalThis.crypto.subtle.encrypt(
+    { name: "AES-GCM", iv: iv as BufferSource },
     kek,
-    { name: "AES-GCM", iv: iv as BufferSource }
+    rawDek
   );
 
   return {
@@ -145,11 +146,14 @@ export async function unwrapDEKWithSecret(
   const kek = await deriveKEK(secret, salt, bundle.iterations);
 
   try {
-    return await globalThis.crypto.subtle.unwrapKey(
-      "raw",
-      wrappedKey as BufferSource,
-      kek,
+    const rawDek = await globalThis.crypto.subtle.decrypt(
       { name: "AES-GCM", iv: iv as BufferSource },
+      kek,
+      wrappedKey as BufferSource
+    );
+    return await globalThis.crypto.subtle.importKey(
+      "raw",
+      rawDek,
       { name: "AES-GCM", length: KEY_LENGTH },
       extractable,
       ["encrypt", "decrypt"]

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { getErrorMessage } from "@/lib/errors";
 import { useLanguage } from "@/components/LanguageProvider";
 import { EXTRA_I18N } from "@/lib/i18n-extra";
 
@@ -11,11 +12,14 @@ export default function LoginPage() {
   const { t, locale } = useLanguage();
   const extra = EXTRA_I18N[locale];
 
-  const [mode, setMode] = useState<"login" | "signup" | "forgot">("login");
+  const [mode, setMode] = useState<"login" | "signup" | "forgot" | "verify_email">(
+    "login"
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
@@ -51,32 +55,151 @@ export default function LoginPage() {
           email: normalizedEmail,
           password,
         });
-        if (error) throw new Error(t.login.invalidCreds);
+        if (error) {
+          throw new Error(getErrorMessage(error, t.login.invalidCreds));
+        }
         router.push("/vault");
         router.refresh();
       } else {
+        const emailRedirectTo =
+          typeof window !== "undefined"
+            ? `${window.location.origin}/vault`
+            : undefined;
+
         const { data, error } = await supabase.auth.signUp({
           email: normalizedEmail,
           password,
+          options: { emailRedirectTo },
         });
         if (error) throw error;
+
+        // Supabase returns empty identities array when email is already registered
+        if (
+          data.user &&
+          Array.isArray(data.user.identities) &&
+          data.user.identities.length === 0
+        ) {
+          setErrorMsg(extra.auth.alreadyRegisteredMsg);
+          return;
+        }
 
         if (data.session) {
           router.push("/vault");
           router.refresh();
         } else {
-          setSuccessMsg(t.login.confirmEmailMsg);
-          setMode("login");
+          // Dedicated confirmation screen instead of dropping back to Login form
+          setPassword("");
+          setMode("verify_email");
         }
       }
     } catch (err: unknown) {
-      setErrorMsg(
-        err instanceof Error ? err.message : "Unexpected error. Please try again."
-      );
+      setErrorMsg(getErrorMessage(err, "Unexpected error. Please try again."));
     } finally {
       setLoading(false);
     }
   };
+
+  const handleResendConfirmation = async () => {
+    if (!email.trim()) return;
+    setResending(true);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    try {
+      const supabase = getSupabaseClient();
+      const emailRedirectTo =
+        typeof window !== "undefined"
+          ? `${window.location.origin}/vault`
+          : undefined;
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: email.trim().toLowerCase(),
+        options: { emailRedirectTo },
+      });
+      if (error) throw error;
+      setSuccessMsg(extra.auth.resendSuccess);
+    } catch (err: unknown) {
+      setErrorMsg(getErrorMessage(err, "Could not resend confirmation email."));
+    } finally {
+      setResending(false);
+    }
+  };
+
+  // Dedicated Check-Your-Email Verification View
+  if (mode === "verify_email") {
+    return (
+      <main className="flex-1 flex items-center justify-center p-4 py-12">
+        <div className="w-full max-w-md bg-[#111824] border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl text-center space-y-5">
+          <div className="w-12 h-12 mx-auto rounded-2xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-400 flex items-center justify-center">
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.8}
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+              />
+            </svg>
+          </div>
+
+          <div className="space-y-2">
+            <h1 className="text-2xl font-extrabold text-white tracking-tight">
+              {extra.auth.verifyEmailTitle}
+            </h1>
+            <p className="text-sm text-slate-300 leading-relaxed">
+              {extra.auth.verifyEmailDesc}
+            </p>
+            <p
+              dir="ltr"
+              className="inline-block font-mono text-xs sm:text-sm text-emerald-300 bg-[#0B0F17] border border-white/10 px-3 py-1.5 rounded-lg"
+            >
+              {email.trim().toLowerCase()}
+            </p>
+          </div>
+
+          <p className="text-xs text-slate-400">{extra.auth.verifyEmailHint}</p>
+
+          {errorMsg && (
+            <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs sm:text-sm">
+              {errorMsg}
+            </div>
+          )}
+
+          {successMsg && (
+            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm">
+              {successMsg}
+            </div>
+          )}
+
+          <div className="space-y-2.5 pt-1">
+            <button
+              type="button"
+              disabled={resending}
+              onClick={handleResendConfirmation}
+              className="w-full py-2.5 px-4 bg-[#172030] border border-white/15 text-slate-100 text-sm font-semibold rounded-xl hover:bg-[#1E2A3F] disabled:opacity-60 cursor-pointer"
+            >
+              {resending ? extra.auth.resendingEmail : extra.auth.resendEmailBtn}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMode("login");
+                setErrorMsg(null);
+                setSuccessMsg(null);
+              }}
+              className="w-full py-2.5 px-4 bg-slate-50 text-slate-950 text-sm font-semibold rounded-xl hover:bg-white cursor-pointer"
+            >
+              {extra.auth.alreadyConfirmedBtn}
+            </button>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="flex-1 flex items-center justify-center p-4 py-12">
