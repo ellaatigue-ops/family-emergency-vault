@@ -1,16 +1,19 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { getErrorMessage } from "@/lib/errors";
 import { useLanguage } from "@/components/LanguageProvider";
 import { EXTRA_I18N } from "@/lib/i18n-extra";
+import { LEGAL_I18N } from "@/lib/legal-i18n";
 
 export default function LoginPage() {
   const router = useRouter();
   const { t, locale } = useLanguage();
   const extra = EXTRA_I18N[locale];
+  const legal = LEGAL_I18N[locale];
 
   const [mode, setMode] = useState<"login" | "signup" | "forgot" | "verify_email">(
     "login"
@@ -18,6 +21,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [acceptedLegal, setAcceptedLegal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -30,6 +34,11 @@ export default function LoginPage() {
 
     if (!isSupabaseConfigured) {
       setErrorMsg(t.login.missingConfig);
+      return;
+    }
+
+    if (mode === "signup" && !acceptedLegal) {
+      setErrorMsg(legal.signupConsent.requiredError);
       return;
     }
 
@@ -69,11 +78,16 @@ export default function LoginPage() {
         const { data, error } = await supabase.auth.signUp({
           email: normalizedEmail,
           password,
-          options: { emailRedirectTo },
+          options: {
+            emailRedirectTo,
+            data: {
+              legal_accepted_at: new Date().toISOString(),
+              legal_version: "1.0",
+            },
+          },
         });
         if (error) throw error;
 
-        // Supabase returns empty identities array when email is already registered
         if (
           data.user &&
           Array.isArray(data.user.identities) &&
@@ -87,7 +101,6 @@ export default function LoginPage() {
           router.push("/vault");
           router.refresh();
         } else {
-          // Dedicated confirmation screen instead of dropping back to Login form
           setPassword("");
           setMode("verify_email");
         }
@@ -242,6 +255,7 @@ export default function LoginPage() {
               type="button"
               onClick={() => {
                 setMode("signup");
+                setAcceptedLegal(false);
                 setErrorMsg(null);
                 setSuccessMsg(null);
               }}
@@ -321,6 +335,38 @@ export default function LoginPage() {
             </div>
           )}
 
+          {/* Mandatory Unchecked Legal Consent Checkbox on Sign Up */}
+          {mode === "signup" && (
+            <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#0B0F17] border border-white/10 text-xs text-slate-300 leading-relaxed cursor-pointer">
+              <input
+                type="checkbox"
+                checked={acceptedLegal}
+                onChange={(e) => setAcceptedLegal(e.target.checked)}
+                required
+                className="mt-0.5 shrink-0 accent-emerald-400"
+              />
+              <span>
+                {legal.signupConsent.prefix}
+                <Link
+                  href="/terms"
+                  target="_blank"
+                  className="text-emerald-400 underline hover:text-emerald-300"
+                >
+                  {legal.signupConsent.termsLink}
+                </Link>
+                {legal.signupConsent.andWord}
+                <Link
+                  href="/privacy"
+                  target="_blank"
+                  className="text-emerald-400 underline hover:text-emerald-300"
+                >
+                  {legal.signupConsent.privacyLink}
+                </Link>
+                {legal.signupConsent.suffix}
+              </span>
+            </label>
+          )}
+
           {errorMsg && (
             <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs sm:text-sm">
               {errorMsg}
@@ -335,8 +381,8 @@ export default function LoginPage() {
 
           <button
             type="submit"
-            disabled={loading}
-            className="w-full py-3 px-4 bg-slate-50 text-slate-950 text-sm font-semibold rounded-xl hover:bg-white disabled:opacity-60 cursor-pointer transition-colors"
+            disabled={loading || (mode === "signup" && !acceptedLegal)}
+            className="w-full py-3 px-4 bg-slate-50 text-slate-950 text-sm font-semibold rounded-xl hover:bg-white disabled:opacity-50 cursor-pointer transition-colors"
           >
             {loading
               ? t.login.processing

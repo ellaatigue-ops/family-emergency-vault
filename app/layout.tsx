@@ -8,6 +8,7 @@ import "./globals.css";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { VaultSessionProvider } from "@/components/VaultSessionProvider";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: "Emergency Key Vault — Zero-Knowledge Recovery Keys & Trusted Access",
@@ -27,6 +28,7 @@ export default function RootLayout({
           <VaultSessionProvider>
             <Navbar />
             <div className="flex-1 flex flex-col">{children}</div>
+            <Footer />
           </VaultSessionProvider>
         </LanguageProvider>
       </body>

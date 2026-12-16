@@ -6,6 +6,7 @@ import QRCode from "qrcode";
 import { computeKeyFingerprint, generateEmergencyKey } from "@/lib/crypto";
 import { useLanguage } from "@/components/LanguageProvider";
 import { EXTRA_I18N } from "@/lib/i18n-extra";
+import { LEGAL_I18N } from "@/lib/legal-i18n";
 
 export interface EmergencyKitGeneratorProps {
   initialOwnerName?: string;
@@ -30,6 +31,7 @@ export default function EmergencyKitGenerator({
 }: EmergencyKitGeneratorProps) {
   const { t, meta, locale } = useLanguage();
   const extra = EXTRA_I18N[locale];
+  const legal = LEGAL_I18N[locale];
 
   const [ownerName, setOwnerName] = useState(initialOwnerName);
   const [ownerEmail, setOwnerEmail] = useState(initialOwnerEmail);
@@ -303,9 +305,14 @@ export default function EmergencyKitGenerator({
           </ol>
         </section>
 
-        <footer className="mt-8 pt-4 border-t border-slate-200 text-xs text-slate-500 flex flex-wrap justify-between gap-2">
-          <span>{t.kit.footerWarning}</span>
-          <span className="font-mono">{t.kit.footerBadge}</span>
+        <footer className="mt-8 pt-4 border-t border-slate-200 space-y-2 text-xs text-slate-500">
+          <div className="flex flex-wrap justify-between gap-2">
+            <span>{t.kit.footerWarning}</span>
+            <span className="font-mono">{t.kit.footerBadge}</span>
+          </div>
+          <p className="text-[11px] text-slate-600 leading-relaxed border-t border-slate-100 pt-2">
+            {legal.kitLegalLine}
+          </p>
         </footer>
       </article>
     </div>
