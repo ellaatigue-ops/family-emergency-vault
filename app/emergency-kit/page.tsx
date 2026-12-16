@@ -33,7 +33,7 @@ export default function EmergencyKitPage() {
   }
 
   return (
-    <main className="flex-1 bg-slate-50 py-8 print:bg-white print:py-0">
+    <main className="flex-1 py-8 print:bg-white print:py-0">
       <EmergencyKitGenerator
         initialOwnerEmail={handoff?.ownerEmail || ""}
         initialEmergencyKey={handoff?.emergencyKey || ""}

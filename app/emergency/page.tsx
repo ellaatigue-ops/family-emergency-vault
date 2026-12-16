@@ -46,7 +46,6 @@ export default function EmergencyAccessPage() {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Decryption state for approved requests
   const [emergencyKeyInput, setEmergencyKeyInput] = useState("");
   const [activeOwnerId, setActiveOwnerId] = useState<string | null>(null);
   const [decryptedItems, setDecryptedItems] = useState<DecryptedEmergencyItem[]>([]);
@@ -102,7 +101,6 @@ export default function EmergencyAccessPage() {
     loadData();
   }, [loadData]);
 
-  // Submit emergency request (expires_at is computed server-side by DB trigger)
   const handleRequestAccess = async (designation: TrustedDesignation) => {
     if (!userEmail) return;
     if (!window.confirm(t.emergency.confirmRequest)) return;
@@ -121,21 +119,19 @@ export default function EmergencyAccessPage() {
         throw new Error("Session expired. Please sign in again.");
       }
 
-      // Server BEFORE INSERT trigger overrides expires_at & status safely
       const { data: newReq, error: insertErr } = await supabase
         .from("emergency_requests")
         .insert({
           owner_id: designation.owner_id,
           trusted_contact_id: designation.id,
           requester_email: userEmail,
-          expires_at: new Date().toISOString(), // Overwritten by trg_enforce_emergency_request_insert
+          expires_at: new Date().toISOString(),
         })
         .select("id")
         .single();
 
       if (insertErr || !newReq) throw insertErr;
 
-      // Authenticated POST to notify vault owner via Resend
       const notifyRes = await fetch("/api/emergency/notify", {
         method: "POST",
         headers: {
@@ -159,7 +155,6 @@ export default function EmergencyAccessPage() {
     }
   };
 
-  // Unwrap emergency_wrapped_dek via scoped RPC and decrypt items locally
   const handleDecryptApprovedVault = async (
     e: React.FormEvent,
     ownerId: string
@@ -174,7 +169,6 @@ export default function EmergencyAccessPage() {
     try {
       const supabase = getSupabaseClient();
 
-      // 1. Fetch ONLY emergency_wrapped_dek via scoped RPC (never master_wrapped_dek)
       const { data: bundleRows, error: rpcErr } = await supabase.rpc(
         "get_approved_emergency_bundle",
         { p_owner_id: ownerId }
@@ -185,11 +179,8 @@ export default function EmergencyAccessPage() {
       }
 
       const emergencyWrapped = bundleRows[0].emergency_wrapped_dek as WrappedKeyBundle;
-
-      // 2. Unwrap DEK locally with printed Emergency Key (non-extractable)
       const dek = await unwrapDEKWithSecret(emergencyWrapped, cleanKey, false);
 
-      // 3. Fetch encrypted items (allowed by RLS when approved) and decrypt with AAD check
       const { data: itemRows, error: itemsErr } = await supabase
         .from("vault_items")
         .select("id, category, encrypted_payload")
@@ -222,7 +213,7 @@ export default function EmergencyAccessPage() {
   if (loading) {
     return (
       <main className="flex-1 flex items-center justify-center p-4">
-        <p className="text-sm text-slate-500">...</p>
+        <p className="text-sm text-slate-400">Loading...</p>
       </main>
     );
   }
@@ -230,9 +221,9 @@ export default function EmergencyAccessPage() {
   if (!isSupabaseConfigured) {
     return (
       <main className="flex-1 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-3">
-          <h1 className="text-xl font-bold text-slate-900">{t.emergency.title}</h1>
-          <p className="text-sm text-slate-600">{t.login.missingConfig}</p>
+        <div className="max-w-md w-full bg-[#111824] border border-white/10 rounded-2xl p-8 text-center space-y-3 shadow-2xl">
+          <h1 className="text-xl font-bold text-white">{t.emergency.title}</h1>
+          <p className="text-sm text-slate-400">{t.login.missingConfig}</p>
         </div>
       </main>
     );
@@ -241,14 +232,14 @@ export default function EmergencyAccessPage() {
   if (!userEmail) {
     return (
       <main className="flex-1 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-4">
-          <h1 className="text-xl font-bold text-slate-900">
+        <div className="max-w-md w-full bg-[#111824] border border-white/10 rounded-2xl p-8 text-center space-y-4 shadow-2xl">
+          <h1 className="text-xl font-bold text-white">
             {t.emergency.loginRequiredTitle}
           </h1>
-          <p className="text-sm text-slate-600">{t.emergency.loginRequiredDesc}</p>
+          <p className="text-sm text-slate-400">{t.emergency.loginRequiredDesc}</p>
           <Link
             href="/login"
-            className="inline-block px-6 py-2.5 bg-slate-900 text-white text-sm font-semibold rounded-lg hover:bg-slate-800"
+            className="inline-block px-6 py-2.5 bg-slate-50 text-slate-950 text-sm font-semibold rounded-xl hover:bg-white"
           >
             {t.nav.signIn}
           </Link>
@@ -260,29 +251,32 @@ export default function EmergencyAccessPage() {
   return (
     <main className="flex-1 py-10 px-4">
       <div className="max-w-3xl mx-auto space-y-6">
-        <header className="bg-white p-6 rounded-2xl border border-slate-200">
-          <h1 className="text-2xl font-extrabold text-slate-900">
+        <header className="bg-[#111824] p-6 rounded-2xl border border-white/10">
+          <h1 className="text-2xl font-extrabold text-white">
             {t.emergency.title}
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
-            {t.emergency.signedInAs}: <strong dir="ltr">{userEmail}</strong>
+          <p className="text-sm text-slate-400 mt-1">
+            {t.emergency.signedInAs}:{" "}
+            <strong dir="ltr" className="text-slate-100">
+              {userEmail}
+            </strong>
           </p>
         </header>
 
         {statusMessage && (
-          <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
+          <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-sm">
             {statusMessage}
           </div>
         )}
 
         {errorMsg && (
-          <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+          <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm">
             {errorMsg}
           </div>
         )}
 
         {designations.length === 0 ? (
-          <div className="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-slate-500 text-sm">
+          <div className="bg-[#111824] border border-dashed border-white/15 rounded-2xl p-10 text-center text-slate-400 text-sm">
             {t.emergency.noDesignations}
           </div>
         ) : (
@@ -295,36 +289,36 @@ export default function EmergencyAccessPage() {
               return (
                 <section
                   key={des.id}
-                  className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4"
+                  className="bg-[#111824] border border-white/10 rounded-2xl p-6 space-y-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h2 className="font-bold text-slate-900 text-lg">
+                      <h2 className="font-bold text-white text-lg">
                         {t.emergency.vaultLabel}: {des.contact_name}
                       </h2>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-slate-400">
                         {t.emergency.waitPeriodLabel}: {des.wait_period_days}{" "}
                         {t.contacts.daysSuffix}
                       </p>
                     </div>
 
                     {latestReq?.status === "pending" && (
-                      <span className="px-3 py-1 text-xs font-bold rounded-full bg-amber-100 text-amber-800">
+                      <span className="px-3 py-1 text-xs font-bold rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
                         {t.emergency.statusPending}
                       </span>
                     )}
                     {latestReq?.status === "approved" && (
-                      <span className="px-3 py-1 text-xs font-bold rounded-full bg-emerald-100 text-emerald-800">
+                      <span className="px-3 py-1 text-xs font-bold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                         {t.emergency.statusApproved}
                       </span>
                     )}
                     {latestReq?.status === "rejected" && (
-                      <span className="px-3 py-1 text-xs font-bold rounded-full bg-red-100 text-red-800">
+                      <span className="px-3 py-1 text-xs font-bold rounded-full bg-red-500/15 text-red-300 border border-red-500/30">
                         {t.emergency.statusRejected}
                       </span>
                     )}
                     {latestReq?.status === "revoked" && (
-                      <span className="px-3 py-1 text-xs font-bold rounded-full bg-slate-100 text-slate-700">
+                      <span className="px-3 py-1 text-xs font-bold rounded-full bg-white/10 text-slate-300">
                         {t.emergency.statusRevoked}
                       </span>
                     )}
@@ -337,7 +331,7 @@ export default function EmergencyAccessPage() {
                       type="button"
                       disabled={submittingId === des.id}
                       onClick={() => handleRequestAccess(des)}
-                      className="px-5 py-2.5 bg-red-600 text-white text-sm font-semibold rounded-lg hover:bg-red-700 disabled:opacity-60 cursor-pointer"
+                      className="px-5 py-2.5 bg-red-600 text-white text-sm font-semibold rounded-xl hover:bg-red-500 disabled:opacity-60 cursor-pointer"
                     >
                       {submittingId === des.id
                         ? t.emergency.submitting
@@ -346,9 +340,9 @@ export default function EmergencyAccessPage() {
                   )}
 
                   {latestReq?.status === "pending" && (
-                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900">
+                    <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 text-sm text-amber-200">
                       {t.emergency.pendingNotice}{" "}
-                      <strong>
+                      <strong className="text-white">
                         {new Date(latestReq.expires_at).toLocaleString(meta.dateLocale, {
                           year: "numeric",
                           month: "long",
@@ -363,9 +357,9 @@ export default function EmergencyAccessPage() {
                   {latestReq?.status === "approved" && (
                     <form
                       onSubmit={(e) => handleDecryptApprovedVault(e, des.owner_id)}
-                      className="space-y-3 pt-2 border-t border-slate-100"
+                      className="space-y-3 pt-3 border-t border-white/10"
                     >
-                      <label className="block text-sm font-medium text-slate-700">
+                      <label className="block text-sm font-medium text-slate-200">
                         {t.emergency.enterKeyLabel}
                       </label>
                       <div className="flex flex-wrap gap-2">
@@ -376,12 +370,12 @@ export default function EmergencyAccessPage() {
                           value={emergencyKeyInput}
                           onChange={(e) => setEmergencyKeyInput(e.target.value)}
                           placeholder={t.emergency.enterKeyPlaceholder}
-                          className="flex-1 min-w-[220px] px-3.5 py-2 font-mono border border-slate-300 rounded-lg text-sm"
+                          className="flex-1 min-w-[220px] px-3.5 py-2.5 bg-[#0B0F17] border border-white/15 rounded-xl font-mono text-sm text-white"
                         />
                         <button
                           type="submit"
                           disabled={decrypting}
-                          className="px-5 py-2 bg-slate-900 text-white text-sm font-semibold rounded-lg hover:bg-slate-800 cursor-pointer"
+                          className="px-5 py-2.5 bg-emerald-400 text-slate-950 text-sm font-bold rounded-xl hover:bg-emerald-300 cursor-pointer"
                         >
                           {decrypting
                             ? t.emergency.decrypting
@@ -392,16 +386,16 @@ export default function EmergencyAccessPage() {
                   )}
 
                   {activeOwnerId === des.owner_id && decryptedItems.length > 0 && (
-                    <div className="space-y-3 pt-4 border-t border-slate-200">
-                      <h3 className="font-bold text-slate-900 text-sm">
+                    <div className="space-y-3 pt-4 border-t border-white/10">
+                      <h3 className="font-bold text-white text-sm">
                         {t.emergency.decryptedHeading} ({decryptedItems.length}):
                       </h3>
                       {decryptedItems.map((item) => (
                         <div
                           key={item.id}
-                          className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5"
+                          className="bg-[#0B0F17] border border-white/10 rounded-xl p-4 space-y-1.5"
                         >
-                          <div className="font-bold text-slate-900 text-sm">
+                          <div className="font-bold text-white text-sm">
                             {item.service}
                           </div>
                           {item.backupCodes && item.backupCodes.length > 0 ? (
@@ -411,8 +405,8 @@ export default function EmergencyAccessPage() {
                                   key={idx}
                                   className={`font-mono text-xs px-2 py-1 rounded border ${
                                     c.used
-                                      ? "bg-slate-100 text-slate-400 line-through border-slate-200"
-                                      : "bg-white text-slate-900 border-slate-300"
+                                      ? "bg-white/5 text-slate-500 line-through border-white/5"
+                                      : "bg-[#172030] text-slate-100 border-white/15"
                                   }`}
                                 >
                                   {c.code}
@@ -422,13 +416,13 @@ export default function EmergencyAccessPage() {
                           ) : (
                             <code
                               dir="ltr"
-                              className="block font-mono text-xs bg-white p-2 rounded border border-slate-200 break-all"
+                              className="block font-mono text-xs bg-[#172030] text-slate-100 p-2.5 rounded-lg border border-white/10 break-all"
                             >
                               {item.recoveryKey}
                             </code>
                           )}
                           {item.notes && (
-                            <p className="text-xs text-slate-500">{item.notes}</p>
+                            <p className="text-xs text-slate-400">{item.notes}</p>
                           )}
                         </div>
                       ))}

@@ -85,19 +85,19 @@ export default function EmergencyKitGenerator({
 
   return (
     <div className="max-w-3xl mx-auto px-4 space-y-6">
-      {/* Screen-only Controls */}
-      <section className="print:hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
+      {/* Screen-only Dark Controls */}
+      <section className="print:hidden bg-[#111824] border border-white/10 rounded-2xl p-5 shadow-xl space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-lg font-bold text-slate-900">{t.kit.previewTitle}</h1>
-            <p className="text-xs text-slate-600 mt-0.5">{t.kit.previewSubtitle}</p>
+            <h1 className="text-lg font-bold text-white">{t.kit.previewTitle}</h1>
+            <p className="text-xs text-slate-400 mt-0.5">{t.kit.previewSubtitle}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {allowKeyRotation && (
               <button
                 type="button"
                 onClick={() => setEmergencyKey(generateEmergencyKey())}
-                className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer"
+                className="px-3.5 py-2 text-xs font-semibold text-slate-200 bg-[#172030] border border-white/15 rounded-lg hover:bg-[#1E2A3F] cursor-pointer"
               >
                 {t.kit.rotateButton}
               </button>
@@ -105,7 +105,7 @@ export default function EmergencyKitGenerator({
             <button
               type="button"
               onClick={() => window.print()}
-              className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 cursor-pointer"
+              className="px-4 py-2 text-xs font-bold text-slate-950 bg-slate-50 rounded-lg hover:bg-white cursor-pointer"
             >
               {t.kit.printButton}
             </button>
@@ -114,7 +114,7 @@ export default function EmergencyKitGenerator({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-slate-300 mb-1">
               {t.kit.ownerNameLabel}
             </label>
             <input
@@ -122,11 +122,11 @@ export default function EmergencyKitGenerator({
               value={ownerName}
               onChange={(e) => setOwnerName(e.target.value)}
               placeholder="Ahmad El-Mansouri"
-              className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+              className="w-full px-3 py-2 text-sm bg-[#0B0F17] border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-slate-300 mb-1">
               {t.kit.ownerEmailLabel}
             </label>
             <input
@@ -135,11 +135,11 @@ export default function EmergencyKitGenerator({
               value={ownerEmail}
               onChange={(e) => setOwnerEmail(e.target.value)}
               placeholder="owner@example.com"
-              className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+              className="w-full px-3 py-2 text-sm bg-[#0B0F17] border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-slate-300 mb-1">
               {t.kit.trustedContactLabel}
             </label>
             <input
@@ -147,11 +147,11 @@ export default function EmergencyKitGenerator({
               value={trustedContact}
               onChange={(e) => setTrustedContact(e.target.value)}
               placeholder="Sarah (Spouse)"
-              className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+              className="w-full px-3 py-2 text-sm bg-[#0B0F17] border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-slate-300 mb-1">
               {t.kit.waitDaysLabel}
             </label>
             <input
@@ -162,16 +162,16 @@ export default function EmergencyKitGenerator({
               onChange={(e) =>
                 setWaitDays(Math.min(30, Math.max(1, Number(e.target.value) || 7)))
               }
-              className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+              className="w-full px-3 py-2 text-sm bg-[#0B0F17] border border-white/15 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
             />
           </div>
         </div>
 
-        <p className="text-xs text-slate-500">{t.kit.offlineNotice}</p>
+        <p className="text-xs text-slate-400">{t.kit.offlineNotice}</p>
       </section>
 
-      {/* Printable A4 Emergency Kit Sheet */}
-      <article className="bg-white text-slate-900 border-2 border-slate-900 rounded-xl p-6 sm:p-8 shadow-sm print:shadow-none print:rounded-none print:p-6">
+      {/* Realistic Crisp-White Printable A4 Emergency Kit Sheet */}
+      <article className="bg-white text-slate-900 border-2 border-slate-900 rounded-xl p-6 sm:p-8 shadow-2xl print:shadow-none print:rounded-none print:p-6">
         <header className="border-b-2 border-slate-200 pb-4 mb-6 flex flex-wrap items-start justify-between gap-4">
           <div>
             <span className="inline-block px-2.5 py-1 text-xs font-bold bg-red-100 text-red-800 rounded mb-2">

@@ -15,8 +15,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" dir="ltr" className="h-full antialiased">
-      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900">
+    <html lang="en" dir="ltr" className="h-full antialiased dark">
+      <body className="min-h-full flex flex-col bg-[#0B0F17] text-slate-50 selection:bg-emerald-500/30 selection:text-emerald-100">
         <LanguageProvider>
           <Navbar />
           <div className="flex-1 flex flex-col">{children}</div>
