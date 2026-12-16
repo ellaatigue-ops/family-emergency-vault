@@ -217,18 +217,18 @@ export interface Dictionary {
 
 export const DICTIONARIES: Record<Locale, Dictionary> = {
   en: {
-    appName: "Family Emergency Vault",
+    appName: "Emergency Key Vault",
     nav: {
       emergencyKit: "Free Emergency Kit",
-      familyPortal: "Family Portal",
+      familyPortal: "Trusted Access",
       vault: "My Vault",
       signIn: "Sign In",
     },
     home: {
       eyebrow: "Zero-Knowledge Browser Encryption (AES-256-GCM)",
-      headline: "Keep your recovery keys safe, and never leave your family locked out.",
+      headline: "Protect your recovery keys — and never get permanently locked out.",
       subheadline:
-        "Organize Apple ID recovery keys, 2FA backup codes, and account maps encrypted locally with a dual-wrapped Vault Key, paired with a printable A4 Emergency Kit and time-delayed family access.",
+        "Organize Apple ID recovery keys, 2FA backup codes, and critical account maps encrypted locally with a dual-wrapped Vault Key, paired with a printable A4 Emergency Kit and optional time-delayed trusted access.",
       ctaKit: "Print Free Emergency Kit (No Sign-Up)",
       ctaVault: "Open Encrypted Vault",
       feat1Title: "Dual-Wrapped DEK (AES-256)",
@@ -236,19 +236,19 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         "Items are encrypted locally with a random 256-bit DEK wrapped separately by your Master Password and your offline paper Emergency Key. Neither the server nor the paper alone can unlock your vault.",
       feat2Title: "Printable A4 Emergency Kit",
       feat2Desc:
-        "Generate a clean single-page PDF with a high-contrast QR code and plain-language instructions for non-technical family members, rendered 100% in your browser.",
+        "Generate a clean single-page PDF with a high-contrast QR code and plain-language recovery instructions for yourself or a trusted contact, rendered 100% in your browser.",
       feat3Title: "Server-Enforced Wait Period",
       feat3Desc:
-        "Trusted contacts can request access in an emergency. A database trigger enforces your 1–30 day waiting period and emails you an instant two-step rejection link.",
+        "Designate a trusted contact (partner, relative, or colleague) who can request access in an emergency. A database trigger enforces your 1–30 day wait period and emails an instant POST rejection link.",
       securityBanner:
         "Hardened v2 Architecture: Envelope encryption with AAD binding, server-enforced delay triggers, and POST-only rejection immune to email link scanners.",
       footerNote: "All encryption and Emergency Kit PDF generation happen strictly inside your browser via Web Crypto API.",
     },
     login: {
       loginTitle: "Sign in to your Vault",
-      signupTitle: "Create your Family Vault",
-      loginSubtitle: "Authenticate to access your encrypted key bundles or family emergency portal.",
-      signupSubtitle: "Create an account to store recovery keys and designate trusted family contacts.",
+      signupTitle: "Create your Emergency Vault",
+      loginSubtitle: "Authenticate to access your encrypted recovery keys or trusted access portal.",
+      signupSubtitle: "Create an account to protect your recovery keys and optionally designate trusted contacts.",
       loginTab: "Sign In",
       signupTab: "Create Account",
       emailLabel: "Email address",
@@ -438,18 +438,18 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
   },
   fr: {
-    appName: "Coffre d'Urgence Familial",
+    appName: "Coffre Clés d'Urgence",
     nav: {
       emergencyKit: "Kit d'Urgence Gratuit",
-      familyPortal: "Portail Familial",
+      familyPortal: "Accès de Confiance",
       vault: "Mon Coffre",
       signIn: "Connexion",
     },
     home: {
       eyebrow: "Chiffrement Local Zero-Knowledge (AES-256-GCM)",
-      headline: "Protégez vos clés de récupération sans jamais bloquer votre famille.",
+      headline: "Protégez vos clés de récupération sans jamais risquer de tout perdre.",
       subheadline:
-        "Centralisez vos clés Apple ID, codes de secours 2FA et cartes de comptes chiffrés localement avec une clé DEK à double enveloppe, un kit papier A4 imprimable et un accès familial différé.",
+        "Centralisez vos clés Apple ID, codes de secours 2FA et cartes de comptes chiffrés localement avec une clé DEK à double enveloppe, un kit papier A4 imprimable et un accès différé pour une personne de confiance.",
       ctaKit: "Imprimer le Kit Gratuit (Sans compte)",
       ctaVault: "Ouvrir le Coffre Chiffré",
       feat1Title: "DEK à Double Enveloppe (AES-256)",
@@ -457,7 +457,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         "Vos éléments sont chiffrés localement avec une clé DEK 256 bits protégée séparément par votre mot de passe maître et votre clé papier hors ligne.",
       feat2Title: "Kit d'Urgence Imprimable A4",
       feat2Desc:
-        "Générez une fiche PDF d'une page avec QR code et instructions claires pour vos proches, 100 % dans votre navigateur.",
+        "Générez une fiche PDF d'une page avec QR code et instructions claires pour vous ou un proche de confiance, 100 % dans votre navigateur.",
       feat3Title: "Délai Imposé par le Serveur",
       feat3Desc:
         "Un trigger PostgreSQL impose le délai de 1 à 30 jours et vous envoie une alerte avec confirmation de refus en deux étapes.",
@@ -467,8 +467,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
     login: {
       loginTitle: "Connexion au Coffre",
-      signupTitle: "Créer un Coffre Familial",
-      loginSubtitle: "Connectez-vous pour accéder à vos clés chiffrées ou au portail d'urgence familial.",
+      signupTitle: "Créer votre Coffre d'Urgence",
+      loginSubtitle: "Connectez-vous pour accéder à vos clés chiffrées ou au portail d'accès de confiance.",
       signupSubtitle: "Créez un compte pour sécuriser vos clés de récupération et désigner des contacts de confiance.",
       loginTab: "Connexion",
       signupTab: "Inscription",
@@ -659,18 +659,18 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
   },
   ar: {
-    appName: "صندوق الطوارئ الرقمي",
+    appName: "خزنة مفاتيح الطوارئ",
     nav: {
       emergencyKit: "بطاقة الطوارئ المجانية",
-      familyPortal: "بوابة العائلة",
+      familyPortal: "بوابة الموثوقين",
       vault: "خزنتي",
       signIn: "تسجيل الدخول",
     },
     home: {
       eyebrow: "تشفير محلي بالمعرفة الصفرية (AES-256-GCM)",
-      headline: "احفظ مفاتيح الاسترداد بأمان، ولا تترك عائلتك عاجزة وقت الطوارئ.",
+      headline: "احفظ مفاتيح الاسترداد بأمان، ولا تخسر الوصول إلى حساباتك أبداً.",
       subheadline:
-        "نظّم مفاتيح Apple ID ورموز 2FA وخريطة الحسابات بتشفير محلي مزدوج التغليف (Dual-Wrapped DEK)، مع بطاقة طوارئ ورقية A4 ونظام وصول عائلي بفترة أمان يفرضها الخادم.",
+        "نظّم مفاتيح Apple ID ورموز 2FA وخريطة الحسابات بتشفير محلي مزدوج التغليف (Dual-Wrapped DEK)، مع بطاقة طوارئ ورقية A4 وإمكانية منح وصول مؤجّل لشخص موثوق.",
       ctaKit: "اطبع بطاقة الطوارئ مجاناً (بدون تسجيل)",
       ctaVault: "فتح الخزنة المشفرة",
       feat1Title: "تشفير مزدوج التغليف (Dual-Wrapped DEK)",
@@ -678,7 +678,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         "تُشفَّر العناصر محلياً بمفتاح عشوائي 256-bit يُغلَّف مرتين: بكلمة السر الرئيسية وبمفتاح البطاقة الورقية. لا الخادم وحده ولا الورقة وحدها تفتح الخزنة.",
       feat2Title: "بطاقة طوارئ ورقية A4",
       feat2Desc:
-        "ولّد صفحة PDF نظيفة تحتوي على رمز QR وتعليمات واضحة لغير التقنيين، بالكامل داخل متصفحك دون إرسال أي حرف للخادم.",
+        "ولّد صفحة PDF نظيفة تحتوي على رمز QR وتعليمات واضحة لك أو لأي شخص موثوق، بالكامل داخل متصفحك دون إرسال أي حرف للخادم.",
       feat3Title: "فترة انتظار يفرضها الخادم",
       feat3Desc:
         "يفرض Trigger في قاعدة البيانات مهلة 1–30 يوماً مع تنبيه فوري بالبريد ورابط رفض مؤكد بـ POST ضد فاحصي الروابط.",
@@ -688,9 +688,9 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
     login: {
       loginTitle: "تسجيل الدخول إلى الخزنة",
-      signupTitle: "إنشاء صندوق طوارئ للعائلة",
-      loginSubtitle: "سجّل الدخول للوصول إلى مفاتيحك المشفرة أو بوابة الوصول الطارئ.",
-      signupSubtitle: "أنشئ حساباً لحفظ مفاتيح الاسترداد وتعيين الأشخاص الموثوقين من عائلتك.",
+      signupTitle: "إنشاء خزنة مفاتيح الطوارئ",
+      loginSubtitle: "سجّل الدخول للوصول إلى مفاتيحك المشفرة أو بوابة الوصول الموثوق.",
+      signupSubtitle: "أنشئ حساباً لحفظ مفاتيح الاسترداد وتعيين أشخاص موثوقين عند الحاجة.",
       loginTab: "تسجيل الدخول",
       signupTab: "حساب جديد",
       emailLabel: "البريد الإلكتروني",
@@ -880,18 +880,18 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
   },
   es: {
-    appName: "Bóveda Familiar de Emergencia",
+    appName: "Bóveda de Claves de Emergencia",
     nav: {
       emergencyKit: "Kit de Emergencia Gratis",
-      familyPortal: "Portal Familiar",
+      familyPortal: "Acceso de Confianza",
       vault: "Mi Bóveda",
       signIn: "Iniciar sesión",
     },
     home: {
       eyebrow: "Cifrado Local Zero-Knowledge (AES-256-GCM)",
-      headline: "Protege tus claves de recuperación sin dejar nunca a tu familia sin acceso.",
+      headline: "Protege tus claves de recuperación sin arriesgar nunca el acceso a tus cuentas.",
       subheadline:
-        "Organiza claves de Apple ID, códigos 2FA y mapas de cuentas cifrados localmente con una DEK de doble envoltura, kit imprimible A4 y acceso familiar diferido.",
+        "Organiza claves de Apple ID, códigos 2FA y mapas de cuentas cifrados localmente con una DEK de doble envoltura, kit imprimible A4 y acceso diferido para un contacto de confianza.",
       ctaKit: "Imprimir Kit Gratis (Sin registro)",
       ctaVault: "Abrir Bóveda Cifrada",
       feat1Title: "DEK de Doble Envoltura (AES-256)",
@@ -899,7 +899,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         "Cada elemento se cifra localmente con una DEK aleatoria de 256 bits envuelta por tu contraseña maestra y tu clave impresa sin conexión.",
       feat2Title: "Kit Imprimible A4",
       feat2Desc:
-        "Genera una hoja PDF limpia con código QR e instrucciones claras para familiares no técnicos, 100 % en tu navegador.",
+        "Genera una hoja PDF limpia con código QR e instrucciones claras para ti o tu contacto de confianza, 100 % en tu navegador.",
       feat3Title: "Espera Impuesta por el Servidor",
       feat3Desc:
         "Un trigger de PostgreSQL impone la espera de 1–30 días y envía una alerta con rechazo en dos pasos vía POST.",
@@ -909,8 +909,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
     login: {
       loginTitle: "Iniciar sesión en tu Bóveda",
-      signupTitle: "Crear tu Bóveda Familiar",
-      loginSubtitle: "Inicia sesión para acceder a tus claves cifradas o al portal de emergencia familiar.",
+      signupTitle: "Crear tu Bóveda de Emergencia",
+      loginSubtitle: "Inicia sesión para acceder a tus claves cifradas o al portal de acceso de confianza.",
       signupSubtitle: "Crea una cuenta para guardar claves de recuperación y designar contactos de confianza.",
       loginTab: "Iniciar sesión",
       signupTab: "Crear cuenta",

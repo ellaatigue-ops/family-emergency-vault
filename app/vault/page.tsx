@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/client";
@@ -17,28 +17,17 @@ import {
   unwrapDEKWithSecret,
   VaultItemPlaintext,
   wrapDEKWithSecret,
-  WrappedKeyBundle,
 } from "@/lib/crypto";
-import { useAutoLock } from "@/hooks/useAutoLock";
 import { useLanguage } from "@/components/LanguageProvider";
 import { EXTRA_I18N } from "@/lib/i18n-extra";
+import {
+  DecryptedVaultItem,
+  KeyBundleRow,
+  useVaultSession,
+} from "@/components/VaultSessionProvider";
 import TrustedContactsManager from "@/components/TrustedContactsManager";
 import LocalVaultImporter from "@/components/LocalVaultImporter";
 import type { ImportedVaultDraft, VaultCategory } from "@/lib/importers";
-
-interface DecryptedVaultItem extends VaultItemPlaintext {
-  id: string;
-  category: VaultCategory;
-  createdAt: string;
-}
-
-interface KeyBundleRow {
-  owner_id: string;
-  key_version: number;
-  master_wrapped_dek: WrappedKeyBundle;
-  emergency_wrapped_dek: WrappedKeyBundle;
-  emergency_key_fingerprint: string;
-}
 
 const HANDOFF_KEY = "family_vault_pending_kit";
 
@@ -56,18 +45,31 @@ export default function VaultPage() {
   const { t, locale } = useLanguage();
   const extra = EXTRA_I18N[locale];
 
-  // Auth & key-bundle state
-  const [checkingAuth, setCheckingAuth] = useState(true);
-  const [userId, setUserId] = useState<string | null>(null);
-  const [userEmail, setUserEmail] = useState<string | null>(null);
-  const [keyBundle, setKeyBundle] = useState<KeyBundleRow | null>(null);
+  const {
+    authChecked,
+    userId,
+    userEmail,
+    isUnlocked,
+    getDEK,
+    keyBundle,
+    setKeyBundle,
+    items,
+    setItems,
+    autoLockNotice,
+    setAutoLockNotice,
+    freshEmergencyKey,
+    setFreshEmergencyKey,
+    freshKeyBannerType,
+    setFreshKeyBannerType,
+    unlockWithSession,
+    lockVault,
+    refreshAuthAndBundle,
+    signOutAndLock,
+  } = useVaultSession();
 
-  // In-memory DEK only (never persisted)
-  const dekRef = useRef<CryptoKey | null>(null);
   const clipboardTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Lock / Unlock / Recovery state
-  const [isUnlocked, setIsUnlocked] = useState(false);
+  // Local form state only
   const [unlockMode, setUnlockMode] = useState<"password" | "recover">("password");
   const [masterPassword, setMasterPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -76,14 +78,8 @@ export default function VaultPage() {
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
-  const [autoLockNotice, setAutoLockNotice] = useState(false);
 
-  // Freshly generated/rotated Emergency Key
-  const [freshEmergencyKey, setFreshEmergencyKey] = useState<string | null>(null);
-  const [freshKeyBannerType, setFreshKeyBannerType] = useState<"setup" | "rotated">("setup");
-
-  // Vault items + search/filter
-  const [items, setItems] = useState<DecryptedVaultItem[]>([]);
+  // Search & visibility state
   const [searchQuery, setSearchQuery] = useState("");
   const [filterCategory, setFilterCategory] = useState<"all" | VaultCategory>("all");
   const [visibleKeys, setVisibleKeys] = useState<Record<string, boolean>>({});
@@ -96,72 +92,14 @@ export default function VaultPage() {
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const loadAccountBundle = useCallback(async () => {
-    if (!isSupabaseConfigured) {
-      setCheckingAuth(false);
-      return;
-    }
-    setCheckingAuth(true);
-    try {
-      const supabase = getSupabaseClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) {
-        setUserId(null);
-        setUserEmail(null);
-        setKeyBundle(null);
-        return;
-      }
-
-      setUserId(user.id);
-      setUserEmail(user.email || null);
-
-      const { data: bundleRow, error } = await supabase
-        .from("vault_key_bundles")
-        .select(
-          "owner_id, key_version, master_wrapped_dek, emergency_wrapped_dek, emergency_key_fingerprint"
-        )
-        .eq("owner_id", user.id)
-        .maybeSingle();
-
-      if (error) throw error;
-      setKeyBundle((bundleRow as KeyBundleRow | null) || null);
-    } catch (err: unknown) {
-      setErrorMsg(getErrorMessage(err, "Failed to inspect vault state."));
-    } finally {
-      setCheckingAuth(false);
-    }
-  }, []);
-
   useEffect(() => {
-    loadAccountBundle();
+    if (authChecked && userId && !keyBundle && !isUnlocked) {
+      void refreshAuthAndBundle();
+    }
     return () => {
-      dekRef.current = null;
       if (clipboardTimerRef.current) clearTimeout(clipboardTimerRef.current);
     };
-  }, [loadAccountBundle]);
-
-  const handleLock = useCallback((isAuto = false) => {
-    dekRef.current = null;
-    setMasterPassword("");
-    setConfirmPassword("");
-    setPaperKeyInput("");
-    setItems([]);
-    setVisibleKeys({});
-    setIsUnlocked(false);
-    setFreshEmergencyKey(null);
-    setSuccessBanner(null);
-    setErrorMsg(null);
-    setAutoLockNotice(isAuto);
-  }, []);
-
-  const handleAutoLock = useCallback(() => {
-    handleLock(true);
-  }, [handleLock]);
-
-  useAutoLock(isUnlocked, handleAutoLock);
+  }, [authChecked, isUnlocked, keyBundle, refreshAuthAndBundle, userId]);
 
   const decryptOwnerItems = async (dek: CryptoKey, ownerId: string) => {
     const supabase = getSupabaseClient();
@@ -230,21 +168,18 @@ export default function VaultPage() {
 
       if (error) {
         if (error.code === "23505") {
-          await loadAccountBundle();
+          await refreshAuthAndBundle();
           return;
         }
         throw error;
       }
       if (!data) throw new Error("Empty response while creating vault key bundle.");
 
-      dekRef.current = dek;
-      setKeyBundle(data as KeyBundleRow);
+      unlockWithSession(dek, data as KeyBundleRow, []);
       setFreshEmergencyKey(emergencyKey);
       setFreshKeyBannerType("setup");
       setMasterPassword("");
       setConfirmPassword("");
-      setItems([]);
-      setIsUnlocked(true);
     } catch (err: unknown) {
       setErrorMsg(getErrorMessage(err, "Failed to initialize vault."));
     } finally {
@@ -269,10 +204,8 @@ export default function VaultPage() {
       );
       const decryptedList = await decryptOwnerItems(dek, userId);
 
-      dekRef.current = dek;
-      setItems(decryptedList);
+      unlockWithSession(dek, keyBundle, decryptedList);
       setMasterPassword("");
-      setIsUnlocked(true);
     } catch (err: unknown) {
       setErrorMsg(getErrorMessage(err, "Invalid Master Password."));
     } finally {
@@ -280,7 +213,7 @@ export default function VaultPage() {
     }
   };
 
-  // Recover Vault with Printed Emergency Key & Reset Master Password (Dual-Wrapped DEK)
+  // Recover Vault with Printed Emergency Key & Reset Master Password
   const handleRecoverWithPaperKey = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
@@ -297,14 +230,11 @@ export default function VaultPage() {
 
     setBusy(true);
     try {
-      // 1. Unwrap DEK locally using printed Emergency Key
       const dek = await unwrapDEKWithSecret(
         keyBundle.emergency_wrapped_dek,
         cleanEmergencyKey,
         true
       );
-
-      // 2. Re-wrap the SAME DEK with the new Master Password (zero item re-encryption!)
       const newMasterWrapped = await wrapDEKWithSecret(dek, masterPassword);
 
       const supabase = getSupabaseClient();
@@ -322,17 +252,13 @@ export default function VaultPage() {
 
       if (updateErr || !updatedBundle) throw updateErr;
 
-      // 3. Decrypt all items immediately
       const decryptedList = await decryptOwnerItems(dek, userId);
+      unlockWithSession(dek, updatedBundle as KeyBundleRow, decryptedList);
 
-      dekRef.current = dek;
-      setKeyBundle(updatedBundle as KeyBundleRow);
-      setItems(decryptedList);
       setMasterPassword("");
       setConfirmPassword("");
       setPaperKeyInput("");
       setSuccessBanner(extra.recovery.recoverSuccess);
-      setIsUnlocked(true);
     } catch (err: unknown) {
       setErrorMsg(getErrorMessage(err, t.emergency.invalidKeyError));
     } finally {
@@ -342,13 +268,14 @@ export default function VaultPage() {
 
   // Rotate Paper Emergency Key without re-encrypting items
   const handleRotateEmergencyKey = async () => {
-    if (!dekRef.current || !userId || !keyBundle) return;
+    const dek = getDEK();
+    if (!dek || !userId || !keyBundle) return;
     setBusy(true);
     setErrorMsg(null);
     try {
       const nextKey = generateEmergencyKey();
       const nextFingerprint = await computeKeyFingerprint(nextKey);
-      const nextEmergencyWrapped = await wrapDEKWithSecret(dekRef.current, nextKey);
+      const nextEmergencyWrapped = await wrapDEKWithSecret(dek, nextKey);
 
       const supabase = getSupabaseClient();
       const { data, error } = await supabase
@@ -370,9 +297,7 @@ export default function VaultPage() {
       setFreshEmergencyKey(nextKey);
       setFreshKeyBannerType("rotated");
     } catch (err: unknown) {
-      setErrorMsg(
-        err instanceof Error ? err.message : "Failed to rotate emergency key."
-      );
+      setErrorMsg(getErrorMessage(err, "Failed to rotate emergency key."));
     } finally {
       setBusy(false);
     }
@@ -394,12 +319,10 @@ export default function VaultPage() {
     router.push("/emergency-kit");
   };
 
-  // Add encrypted item
   const handleAddItem = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!dekRef.current || !userId || !service.trim() || !recoveryKeyInput.trim()) {
-      return;
-    }
+    const dek = getDEK();
+    if (!dek || !userId || !service.trim() || !recoveryKeyInput.trim()) return;
 
     setSaving(true);
     setErrorMsg(null);
@@ -422,7 +345,7 @@ export default function VaultPage() {
       };
 
       const encryptedPayload = await encryptVaultItem(
-        dekRef.current,
+        dek,
         userId,
         itemId,
         plaintext
@@ -456,15 +379,15 @@ export default function VaultPage() {
       setRecoveryKeyInput("");
       setNotes("");
     } catch (err: unknown) {
-      setErrorMsg(err instanceof Error ? err.message : "Failed to save item.");
+      setErrorMsg(getErrorMessage(err, "Failed to save item."));
     } finally {
       setSaving(false);
     }
   };
 
-  // Batch-encrypt locally imported drafts
   const handleImportSelected = async (drafts: ImportedVaultDraft[]) => {
-    if (!dekRef.current || !userId || drafts.length === 0) return;
+    const dek = getDEK();
+    if (!dek || !userId || drafts.length === 0) return;
 
     const prepared = await Promise.all(
       drafts.map(async (draft) => {
@@ -476,7 +399,7 @@ export default function VaultPage() {
           notes: draft.notes,
         };
         const encryptedPayload = await encryptVaultItem(
-          dekRef.current!,
+          dek,
           userId,
           itemId,
           plaintext
@@ -501,7 +424,7 @@ export default function VaultPage() {
       .select("id, category, created_at");
 
     if (error || !data) {
-      throw new Error(error?.message || "Failed to save imported items.");
+      throw new Error(getErrorMessage(error, "Failed to save imported items."));
     }
 
     const byId = new Map(prepared.map((p) => [p.row.id, p]));
@@ -518,9 +441,9 @@ export default function VaultPage() {
     setItems((prev) => [...newlyDecrypted, ...prev]);
   };
 
-  // Toggle 2FA backup code used status
   const handleToggleBackupCode = async (item: DecryptedVaultItem, idx: number) => {
-    if (!dekRef.current || !userId || !item.backupCodes) return;
+    const dek = getDEK();
+    if (!dek || !userId || !item.backupCodes) return;
 
     const updatedCodes = item.backupCodes.map((entry, i) =>
       i === idx ? { ...entry, used: !entry.used } : entry
@@ -535,7 +458,7 @@ export default function VaultPage() {
 
     try {
       const encryptedPayload = await encryptVaultItem(
-        dekRef.current,
+        dek,
         userId,
         item.id,
         updatedPlain
@@ -558,9 +481,7 @@ export default function VaultPage() {
         )
       );
     } catch (err: unknown) {
-      setErrorMsg(
-        err instanceof Error ? err.message : "Failed to update backup code."
-      );
+      setErrorMsg(getErrorMessage(err, "Failed to update backup code."));
     }
   };
 
@@ -588,10 +509,7 @@ export default function VaultPage() {
   };
 
   const handleSignOut = async () => {
-    handleLock(false);
-    if (isSupabaseConfigured) {
-      await getSupabaseClient().auth.signOut();
-    }
+    await signOutAndLock();
     router.push("/login");
   };
 
@@ -611,7 +529,7 @@ export default function VaultPage() {
 
   const strength = getPasswordStrength(masterPassword);
 
-  if (checkingAuth) {
+  if (!authChecked) {
     return (
       <main className="flex-1 flex items-center justify-center p-4">
         <p className="text-sm text-slate-400">Loading vault...</p>
@@ -694,13 +612,34 @@ export default function VaultPage() {
                   {showMasterPw ? extra.auth.hidePassword : extra.auth.showPassword}
                 </button>
               </div>
-              {/* Strength meter */}
               {masterPassword.length > 0 && (
                 <div className="mt-2 flex items-center gap-2">
                   <div className="flex-1 grid grid-cols-3 gap-1 h-1.5">
-                    <span className={`rounded-full ${strength >= 1 ? (strength === 1 ? "bg-red-500" : strength === 2 ? "bg-amber-400" : "bg-emerald-400") : "bg-white/10"}`} />
-                    <span className={`rounded-full ${strength >= 2 ? (strength === 2 ? "bg-amber-400" : "bg-emerald-400") : "bg-white/10"}`} />
-                    <span className={`rounded-full ${strength >= 3 ? "bg-emerald-400" : "bg-white/10"}`} />
+                    <span
+                      className={`rounded-full ${
+                        strength >= 1
+                          ? strength === 1
+                            ? "bg-red-500"
+                            : strength === 2
+                              ? "bg-amber-400"
+                              : "bg-emerald-400"
+                          : "bg-white/10"
+                      }`}
+                    />
+                    <span
+                      className={`rounded-full ${
+                        strength >= 2
+                          ? strength === 2
+                            ? "bg-amber-400"
+                            : "bg-emerald-400"
+                          : "bg-white/10"
+                      }`}
+                    />
+                    <span
+                      className={`rounded-full ${
+                        strength >= 3 ? "bg-emerald-400" : "bg-white/10"
+                      }`}
+                    />
                   </div>
                   <span className="text-[11px] font-mono text-slate-400">
                     {strength === 1
@@ -748,7 +687,7 @@ export default function VaultPage() {
     );
   }
 
-  // Locked Screen (with Emergency Kit Recovery Tab!)
+  // Locked Screen
   if (!isUnlocked) {
     return (
       <main className="flex-1 flex items-center justify-center p-4 py-12">
@@ -764,7 +703,6 @@ export default function VaultPage() {
             </p>
           </div>
 
-          {/* Unlock vs Paper Key Recovery Switch */}
           <div className="grid grid-cols-2 gap-1 p-1 bg-[#0B0F17] border border-white/10 rounded-xl">
             <button
               type="button"
@@ -947,7 +885,7 @@ export default function VaultPage() {
             </button>
             <button
               type="button"
-              onClick={() => handleLock(false)}
+              onClick={() => lockVault(false)}
               className="px-4 py-2 text-xs font-semibold text-white bg-red-600/90 rounded-lg hover:bg-red-600 cursor-pointer"
             >
               {t.vault.lockVault}
@@ -968,7 +906,6 @@ export default function VaultPage() {
           </div>
         )}
 
-        {/* One-time Fresh Emergency Key Banner */}
         {freshEmergencyKey && (
           <section className="bg-amber-500/10 border border-amber-400/40 rounded-2xl p-5 space-y-3">
             <p className="text-sm font-semibold text-amber-200">
@@ -1088,7 +1025,7 @@ export default function VaultPage() {
           </form>
         </section>
 
-        {/* Encrypted Items List with Search & Filter */}
+        {/* Encrypted Items List with Spacious Search & Filter */}
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-bold text-white">
@@ -1102,14 +1039,14 @@ export default function VaultPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={extra.recovery.searchPlaceholder}
-                  className="flex-1 sm:w-56 px-3.5 py-1.5 bg-[#111824] border border-white/15 rounded-lg text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
+                  className="flex-1 min-w-[220px] sm:w-72 md:w-80 px-3.5 py-2 bg-[#111824] border border-white/15 rounded-lg text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
                 />
                 <select
                   value={filterCategory}
                   onChange={(e) =>
                     setFilterCategory(e.target.value as "all" | VaultCategory)
                   }
-                  className="px-3 py-1.5 bg-[#111824] border border-white/15 rounded-lg text-xs text-slate-200"
+                  className="px-3 py-2 bg-[#111824] border border-white/15 rounded-lg text-xs text-slate-200"
                 >
                   <option value="all">{extra.recovery.allCategories}</option>
                   <option value="recovery_key">{t.vault.categories.recovery_key}</option>

@@ -43,6 +43,15 @@ export interface ExtraDictionary {
     strengthFair: string;
     strengthStrong: string;
     menuLabel: string;
+    vaultUnlockedBadge: string;
+    lockQuickBtn: string;
+  };
+  kitExtra: {
+    ownerPlaceholder: string;
+    contactPlaceholder: string;
+    standaloneSignedInWarn: string;
+    goToVaultBtn: string;
+    vaultLinkedBadge: string;
   };
   landing: {
     howItWorksTitle: string;
@@ -106,6 +115,16 @@ export const EXTRA_I18N: Record<Locale, ExtraDictionary> = {
       strengthFair: "Fair",
       strengthStrong: "Strong",
       menuLabel: "Menu",
+      vaultUnlockedBadge: "Unlocked",
+      lockQuickBtn: "Lock",
+    },
+    kitExtra: {
+      ownerPlaceholder: "Alex Morgan",
+      contactPlaceholder: "Sam (Partner / Trusted Contact)",
+      standaloneSignedInWarn:
+        "Heads up: You are signed in, and this standalone page generates an unlinked offline key. To print the Emergency Kit tied to your encrypted vault, use 'Rotate Paper Key' inside My Vault.",
+      goToVaultBtn: "Go to My Vault",
+      vaultLinkedBadge: "Linked to Your Encrypted Vault",
     },
     landing: {
       howItWorksTitle: "How Split-Key Zero-Knowledge Protection Works",
@@ -114,10 +133,10 @@ export const EXTRA_I18N: Record<Locale, ExtraDictionary> = {
         "Your browser generates a random 256-bit Vault Key and wraps it twice: once with your Master Password, once with a printable 120-bit Emergency Key.",
       step2Title: "2. Print & Store Your A4 Paper Kit",
       step2Desc:
-        "Keep the printed QR sheet in a home safe. Even if servers are breached, ciphertext cannot be opened without your offline sheet or Master Password.",
-      step3Title: "3. Server-Enforced Family Access",
+        "Keep the printed QR sheet in a safe place at home. Even if servers are breached, ciphertext cannot be opened without your offline sheet or Master Password.",
+      step3Title: "3. Server-Enforced Trusted Access",
       step3Desc:
-        "If an emergency occurs, your trusted contact requests access. A database trigger enforces a 1–30 day delay while emailing you a safe POST rejection link.",
+        "If an emergency occurs, your designated trusted contact (partner, relative, or colleague) requests access. A database trigger enforces a 1–30 day delay while emailing you a safe POST rejection link.",
       previewVaultLabel: "Encrypted Vault · AES-256-GCM",
       previewPaperLabel: "A4 Paper Kit · Split-Key QR",
       previewWaitLabel: "Trusted Contact · 7d Safety Delay",
@@ -164,12 +183,22 @@ export const EXTRA_I18N: Record<Locale, ExtraDictionary> = {
       recoverButton: "Récupérer le coffre et réinitialiser",
       recovering: "Déchiffrement de la DEK...",
       recoverSuccess: "Coffre récupéré et mot de passe maître mis à jour !",
-      searchPlaceholder: "Rechercher un service ou une note...",
+      searchPlaceholder: "Rechercher un service...",
       allCategories: "Tous",
       strengthWeak: "Faible",
       strengthFair: "Moyen",
       strengthStrong: "Robuste",
       menuLabel: "Menu",
+      vaultUnlockedBadge: "Ouvert",
+      lockQuickBtn: "Verrouiller",
+    },
+    kitExtra: {
+      ownerPlaceholder: "Karim Benali",
+      contactPlaceholder: "Sarah (Proche / Contact de confiance)",
+      standaloneSignedInWarn:
+        "Attention : vous êtes connecté, mais cette page autonome génère une clé hors ligne non liée à votre coffre. Pour imprimer la clé réelle de votre coffre, utilisez « Renouveler la clé papier » depuis Mon Coffre.",
+      goToVaultBtn: "Aller à Mon Coffre",
+      vaultLinkedBadge: "Lié à votre coffre chiffré",
     },
     landing: {
       howItWorksTitle: "Comment fonctionne la protection Split-Key Zero-Knowledge",
@@ -178,10 +207,10 @@ export const EXTRA_I18N: Record<Locale, ExtraDictionary> = {
         "Votre navigateur génère une clé 256 bits protégée séparément par votre mot de passe maître et votre clé d'urgence imprimable.",
       step2Title: "2. Imprimez et conservez votre kit A4",
       step2Desc:
-        "Gardez la fiche QR au domicile. Même en cas de fuite serveur, vos données restent illisibles sans la fiche papier ou le mot de passe maître.",
-      step3Title: "3. Accès familial différé côté serveur",
+        "Gardez la fiche QR en lieu sûr. Même en cas de fuite serveur, vos données restent illisibles sans la fiche papier ou le mot de passe maître.",
+      step3Title: "3. Accès de confiance différé côté serveur",
       step3Desc:
-        "En cas d'urgence, votre proche demande l'accès. Un trigger serveur impose le délai de 1 à 30 jours et vous alerte immédiatement.",
+        "En cas d'imprévu, votre contact de confiance demande l'accès. Un trigger serveur impose le délai de 1 à 30 jours et vous alerte immédiatement.",
       previewVaultLabel: "Coffre chiffré · AES-256-GCM",
       previewPaperLabel: "Kit Papier A4 · QR Split-Key",
       previewWaitLabel: "Contact de confiance · Délai 7j",
@@ -228,24 +257,34 @@ export const EXTRA_I18N: Record<Locale, ExtraDictionary> = {
       recoverButton: "استعادة الخزنة وتعيين كلمة سر جديدة",
       recovering: "جاري فك تغليف DEK وإعادة التغليف...",
       recoverSuccess: "تمت استعادة خزنتك وتحديث كلمة السر الرئيسية بنجاح!",
-      searchPlaceholder: "ابحث في الحسابات أو الملاحظات...",
+      searchPlaceholder: "ابحث في الحسابات...",
       allCategories: "الكل",
       strengthWeak: "ضعيفة",
       strengthFair: "متوسطة",
       strengthStrong: "قوية",
       menuLabel: "القائمة",
+      vaultUnlockedBadge: "مفتوحة",
+      lockQuickBtn: "قفل",
+    },
+    kitExtra: {
+      ownerPlaceholder: "أحمد المنصوري",
+      contactPlaceholder: "سارة (شخص موثوق)",
+      standaloneSignedInWarn:
+        "تنبيه: أنت مسجّل الدخول حالياً، وهذه الصفحة المستقلة تولّد مفتاحاً عشوائياً غير مرتبط بخزنتك. لطباعة بطاقة الطوارئ المرتبطة بخزنتك المشفّرة، افتح «خزنتي» واستخدم «تدوير المفتاح الورقي».",
+      goToVaultBtn: "الانتقال إلى خزنتي",
+      vaultLinkedBadge: "مرتبط بخزنتك المشفّرة",
     },
     landing: {
       howItWorksTitle: "كيف تعمل الحماية المزدوجة (Split-Key Zero-Knowledge)",
       step1Title: "1. تشفير محلي بمفتاح DEK مزدوج التغليف",
       step1Desc:
         "يولّد متصفحك مفتاح خزنة عشوائياً 256-bit ويغلّفه مرتين: بكلمة السر الرئيسية وبمفتاح بطاقة الطوارئ الورقية.",
-      step2Title: "2. اطبع بطاقة الطوارئ A4 واحفظها بالمنزل",
+      step2Title: "2. اطبع بطاقة الطوارئ A4 واحفظها في مكان آمن",
       step2Desc:
-        "حتى لو اخترق أحدهم الخادم، تبقى البيانات مشفرة بالكامل ولا تُفتح بدون الورقة المنزلية أو كلمة السر الرئيسية.",
-      step3Title: "3. وصول عائلي بفترة أمان يفرضها الخادم",
+        "حتى لو اخترق أحدهم الخادم، تبقى البيانات مشفرة بالكامل ولا تُفتح بدون الورقة المحفوظة أو كلمة السر الرئيسية.",
+      step3Title: "3. وصول طارئ موثوق بفترة أمان يفرضها الخادم",
       step3Desc:
-        "عند الطوارئ يطلب الشخص الموثوق الوصول، فيفرض الخادم مهلة 1–30 يوماً مع إرسال تنبيه فوري لك ورابط رفض محمي.",
+        "عند الضرورة يطلب الشخص الموثوق (شريك أو قريب أو زميل) الوصول، فيفرض الخادم مهلة 1–30 يوماً مع إرسال تنبيه فوري لك ورابط رفض محمي.",
       previewVaultLabel: "خزنة مشفّرة · AES-256-GCM",
       previewPaperLabel: "بطاقة ورقية A4 · رمز QR",
       previewWaitLabel: "شخص موثوق · مهلة 7 أيام",
@@ -292,24 +331,34 @@ export const EXTRA_I18N: Record<Locale, ExtraDictionary> = {
       recoverButton: "Recuperar bóveda y cambiar contraseña",
       recovering: "Desenvolviendo DEK...",
       recoverSuccess: "¡Bóveda recuperada y contraseña maestra actualizada!",
-      searchPlaceholder: "Buscar servicios o notas...",
+      searchPlaceholder: "Buscar servicios...",
       allCategories: "Todo",
       strengthWeak: "Débil",
       strengthFair: "Media",
       strengthStrong: "Fuerte",
       menuLabel: "Menú",
+      vaultUnlockedBadge: "Abierta",
+      lockQuickBtn: "Bloquear",
+    },
+    kitExtra: {
+      ownerPlaceholder: "Carlos Mendoza",
+      contactPlaceholder: "Sara (Contacto de confianza)",
+      standaloneSignedInWarn:
+        "Aviso: has iniciado sesión y esta página independiente genera una clave no vinculada a tu bóveda. Para imprimir la hoja vinculada a tu bóveda cifrada, usa 'Rotar clave impresa' desde Mi Bóveda.",
+      goToVaultBtn: "Ir a Mi Bóveda",
+      vaultLinkedBadge: "Vinculado a tu bóveda cifrada",
     },
     landing: {
       howItWorksTitle: "Cómo funciona la protección Split-Key Zero-Knowledge",
       step1Title: "1. Cifrado local con DEK de doble envoltura",
       step1Desc:
         "Tu navegador genera una clave DEK aleatoria de 256 bits envuelta por tu contraseña maestra y por tu clave impresa sin conexión.",
-      step2Title: "2. Imprime y guarda tu hoja A4 en casa",
+      step2Title: "2. Imprime y guarda tu hoja A4 en un lugar seguro",
       step2Desc:
         "Guarda el kit QR en un lugar seguro. Ni siquiera una brecha del servidor permite leer tus claves sin la hoja o tu contraseña maestra.",
-      step3Title: "3. Acceso familiar con espera en servidor",
+      step3Title: "3. Acceso de confianza con espera en servidor",
       step3Desc:
-        "En una emergencia, tu contacto solicita acceso. Un trigger impone 1–30 días de espera mientras recibes un enlace POST de rechazo.",
+        "En una emergencia, tu contacto designado solicita acceso. Un trigger impone 1–30 días de espera mientras recibes un enlace POST de rechazo.",
       previewVaultLabel: "Bóveda cifrada · AES-256-GCM",
       previewPaperLabel: "Kit Papel A4 · QR Split-Key",
       previewWaitLabel: "Contacto · Espera 7 días",

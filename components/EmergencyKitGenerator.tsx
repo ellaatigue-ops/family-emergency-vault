@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import QRCode from "qrcode";
 import { computeKeyFingerprint, generateEmergencyKey } from "@/lib/crypto";
 import { useLanguage } from "@/components/LanguageProvider";
+import { EXTRA_I18N } from "@/lib/i18n-extra";
 
 export interface EmergencyKitGeneratorProps {
   initialOwnerName?: string;
@@ -12,6 +14,8 @@ export interface EmergencyKitGeneratorProps {
   initialWaitDays?: number;
   initialEmergencyKey?: string;
   allowKeyRotation?: boolean;
+  isVaultLinked?: boolean;
+  showSignedInStandaloneWarning?: boolean;
 }
 
 export default function EmergencyKitGenerator({
@@ -21,8 +25,11 @@ export default function EmergencyKitGenerator({
   initialWaitDays = 7,
   initialEmergencyKey = "",
   allowKeyRotation = true,
+  isVaultLinked = false,
+  showSignedInStandaloneWarning = false,
 }: EmergencyKitGeneratorProps) {
-  const { t, meta } = useLanguage();
+  const { t, meta, locale } = useLanguage();
+  const extra = EXTRA_I18N[locale];
 
   const [ownerName, setOwnerName] = useState(initialOwnerName);
   const [ownerEmail, setOwnerEmail] = useState(initialOwnerEmail);
@@ -85,11 +92,33 @@ export default function EmergencyKitGenerator({
 
   return (
     <div className="max-w-3xl mx-auto px-4 space-y-6">
+      {/* Warning if signed-in user opened standalone unlinked generator directly */}
+      {showSignedInStandaloneWarning && !isVaultLinked && (
+        <div className="print:hidden bg-amber-500/10 border border-amber-400/40 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs sm:text-sm text-amber-200 leading-relaxed flex-1">
+            {extra.kitExtra.standaloneSignedInWarn}
+          </p>
+          <Link
+            href="/vault"
+            className="px-4 py-2 text-xs font-bold text-slate-950 bg-amber-300 rounded-lg hover:bg-amber-200 shrink-0"
+          >
+            {extra.kitExtra.goToVaultBtn}
+          </Link>
+        </div>
+      )}
+
       {/* Screen-only Dark Controls */}
       <section className="print:hidden bg-[#111824] border border-white/10 rounded-2xl p-5 shadow-xl space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-lg font-bold text-white">{t.kit.previewTitle}</h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-lg font-bold text-white">{t.kit.previewTitle}</h1>
+              {isVaultLinked && (
+                <span className="px-2.5 py-0.5 text-[11px] font-mono font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  ● {extra.kitExtra.vaultLinkedBadge}
+                </span>
+              )}
+            </div>
             <p className="text-xs text-slate-400 mt-0.5">{t.kit.previewSubtitle}</p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -121,7 +150,7 @@ export default function EmergencyKitGenerator({
               type="text"
               value={ownerName}
               onChange={(e) => setOwnerName(e.target.value)}
-              placeholder="Ahmad El-Mansouri"
+              placeholder={extra.kitExtra.ownerPlaceholder}
               className="w-full px-3 py-2 text-sm bg-[#0B0F17] border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
             />
           </div>
@@ -146,7 +175,7 @@ export default function EmergencyKitGenerator({
               type="text"
               value={trustedContact}
               onChange={(e) => setTrustedContact(e.target.value)}
-              placeholder="Sarah (Spouse)"
+              placeholder={extra.kitExtra.contactPlaceholder}
               className="w-full px-3 py-2 text-sm bg-[#0B0F17] border border-white/15 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
             />
           </div>

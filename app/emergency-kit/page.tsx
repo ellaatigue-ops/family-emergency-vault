@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import EmergencyKitGenerator from "@/components/EmergencyKitGenerator";
+import { useVaultSession } from "@/components/VaultSessionProvider";
 
 interface HandoffKitData {
   ownerEmail?: string;
@@ -11,6 +12,7 @@ interface HandoffKitData {
 const HANDOFF_KEY = "family_vault_pending_kit";
 
 export default function EmergencyKitPage() {
+  const { userEmail } = useVaultSession();
   const [handoff, setHandoff] = useState<HandoffKitData | null>(null);
   const [ready, setReady] = useState(false);
 
@@ -32,12 +34,16 @@ export default function EmergencyKitPage() {
     return null;
   }
 
+  const isVaultLinked = Boolean(handoff?.emergencyKey);
+
   return (
     <main className="flex-1 py-8 print:bg-white print:py-0">
       <EmergencyKitGenerator
-        initialOwnerEmail={handoff?.ownerEmail || ""}
+        initialOwnerEmail={handoff?.ownerEmail || userEmail || ""}
         initialEmergencyKey={handoff?.emergencyKey || ""}
-        allowKeyRotation={!handoff?.emergencyKey}
+        allowKeyRotation={!isVaultLinked}
+        isVaultLinked={isVaultLinked}
+        showSignedInStandaloneWarning={Boolean(userEmail) && !isVaultLinked}
       />
     </main>
   );

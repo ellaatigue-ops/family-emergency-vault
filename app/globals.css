@@ -27,6 +27,10 @@ body {
   background-attachment: fixed;
 }
 
+html[dir="rtl"] body {
+  font-family: "Noto Sans Arabic", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
 /* Smooth subtle scrollbars */
 ::-webkit-scrollbar {
   width: 8px;

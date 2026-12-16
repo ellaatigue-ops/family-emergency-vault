@@ -2,16 +2,21 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { LOCALES, Locale } from "@/lib/i18n";
 import { EXTRA_I18N } from "@/lib/i18n-extra";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useVaultSession } from "@/components/VaultSessionProvider";
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { locale, setLocale, t } = useLanguage();
   const extra = EXTRA_I18N[locale];
+  const { userEmail, isUnlocked, lockVault, signOutAndLock } = useVaultSession();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const isSignedIn = Boolean(userEmail);
 
   const navLinkClass = (href: string) =>
     `text-sm font-medium transition-colors px-3 py-1.5 rounded-lg ${
@@ -19,6 +24,12 @@ export default function Navbar() {
         ? "text-white bg-white/10"
         : "text-slate-300 hover:text-white hover:bg-white/5"
     }`;
+
+  const handleSignOut = async () => {
+    setMobileOpen(false);
+    await signOutAndLock();
+    router.push("/login");
+  };
 
   return (
     <header className="print:hidden sticky top-0 z-40 bg-[#0B0F17]/85 backdrop-blur-xl border-b border-white/10">
@@ -57,16 +68,21 @@ export default function Navbar() {
           </div>
         </Link>
 
-        {/* Desktop Nav */}
+        {/* Desktop Nav — hides standalone unlinked /emergency-kit once signed in */}
         <nav className="hidden md:flex items-center gap-1.5">
-          <Link href="/emergency-kit" className={navLinkClass("/emergency-kit")}>
-            {t.nav.emergencyKit}
+          {!isSignedIn && (
+            <Link href="/emergency-kit" className={navLinkClass("/emergency-kit")}>
+              {t.nav.emergencyKit}
+            </Link>
+          )}
+          <Link href="/vault" className={navLinkClass("/vault")}>
+            {t.nav.vault}
+            {isUnlocked && (
+              <span className="ms-1.5 inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 align-middle" />
+            )}
           </Link>
           <Link href="/emergency" className={navLinkClass("/emergency")}>
             {t.nav.familyPortal}
-          </Link>
-          <Link href="/vault" className={navLinkClass("/vault")}>
-            {t.nav.vault}
           </Link>
         </nav>
 
@@ -88,12 +104,41 @@ export default function Navbar() {
             ))}
           </select>
 
-          <Link
-            href="/login"
-            className="hidden sm:inline-flex items-center px-4 py-2 text-xs font-semibold text-slate-950 bg-slate-50 rounded-lg hover:bg-white transition-colors shadow-xs"
-          >
-            {t.nav.signIn}
-          </Link>
+          {isSignedIn ? (
+            <div className="hidden sm:flex items-center gap-2">
+              {isUnlocked && (
+                <button
+                  type="button"
+                  onClick={() => lockVault(false)}
+                  className="px-2.5 py-2 text-xs font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-lg hover:bg-emerald-500/20 cursor-pointer"
+                  title={t.vault.lockVault}
+                >
+                  ● {extra.recovery.lockQuickBtn}
+                </button>
+              )}
+              <span
+                dir="ltr"
+                className="hidden lg:inline-block max-w-[160px] truncate text-xs font-mono text-slate-300 bg-white/5 border border-white/10 px-2.5 py-2 rounded-lg"
+                title={userEmail || ""}
+              >
+                {userEmail}
+              </span>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="px-3.5 py-2 text-xs font-semibold text-slate-200 bg-[#151D2B] border border-white/15 rounded-lg hover:bg-[#1E2A3F] cursor-pointer"
+              >
+                {t.vault.signOut}
+              </button>
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              className="hidden sm:inline-flex items-center px-4 py-2 text-xs font-semibold text-slate-950 bg-slate-50 rounded-lg hover:bg-white transition-colors shadow-xs"
+            >
+              {t.nav.signIn}
+            </Link>
+          )}
 
           {/* Mobile Hamburger */}
           <button
@@ -119,6 +164,19 @@ export default function Navbar() {
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="md:hidden border-t border-white/10 bg-[#0F1520] px-4 py-3 space-y-1.5">
+          {isSignedIn && (
+            <div className="px-3 py-2 mb-1 rounded-lg bg-white/5 border border-white/10 flex items-center justify-between gap-2">
+              <span dir="ltr" className="text-xs font-mono text-slate-300 truncate">
+                {userEmail}
+              </span>
+              {isUnlocked && (
+                <span className="text-[11px] font-mono text-emerald-400 shrink-0">
+                  ● {extra.recovery.vaultUnlockedBadge}
+                </span>
+              )}
+            </div>
+          )}
+
           <Link
             href="/vault"
             onClick={() => setMobileOpen(false)}
@@ -126,13 +184,15 @@ export default function Navbar() {
           >
             {t.nav.vault}
           </Link>
-          <Link
-            href="/emergency-kit"
-            onClick={() => setMobileOpen(false)}
-            className="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/10"
-          >
-            {t.nav.emergencyKit}
-          </Link>
+          {!isSignedIn && (
+            <Link
+              href="/emergency-kit"
+              onClick={() => setMobileOpen(false)}
+              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/10"
+            >
+              {t.nav.emergencyKit}
+            </Link>
+          )}
           <Link
             href="/emergency"
             onClick={() => setMobileOpen(false)}
@@ -140,13 +200,38 @@ export default function Navbar() {
           >
             {t.nav.familyPortal}
           </Link>
-          <Link
-            href="/login"
-            onClick={() => setMobileOpen(false)}
-            className="block text-center mt-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-950 bg-slate-50 hover:bg-white"
-          >
-            {t.nav.signIn}
-          </Link>
+
+          {isSignedIn ? (
+            <div className="pt-2 flex gap-2">
+              {isUnlocked && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    lockVault(false);
+                    setMobileOpen(false);
+                  }}
+                  className="flex-1 py-2.5 rounded-lg text-sm font-semibold text-white bg-red-600/90 hover:bg-red-600 cursor-pointer"
+                >
+                  {t.vault.lockVault}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="flex-1 py-2.5 rounded-lg text-sm font-semibold text-slate-200 bg-[#172030] border border-white/15 hover:bg-[#1E2A3F] cursor-pointer"
+              >
+                {t.vault.signOut}
+              </button>
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              onClick={() => setMobileOpen(false)}
+              className="block text-center mt-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-950 bg-slate-50 hover:bg-white"
+            >
+              {t.nav.signIn}
+            </Link>
+          )}
         </div>
       )}
     </header>
